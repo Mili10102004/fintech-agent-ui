@@ -8,6 +8,10 @@ import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Dashboard from "./pages/Dashboard";
 import Research from "./pages/Research";
+import Portfolio from "./pages/Portfolio";
+import Risk from "./pages/Risk";
+import Compliance from "./pages/Compliance";
+import ClientCommunication from "./pages/ClientCommunication";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -24,6 +28,10 @@ const App = () => (
           <Route path="/signup" element={<Signup />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/research" element={<Research />} />
+          <Route path="/portfolio" element={<Portfolio />} />
+          <Route path="/risk" element={<Risk />} />
+          <Route path="/compliance" element={<Compliance />} />
+          <Route path="/client-communication" element={<ClientCommunication />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
