@@ -235,12 +235,185 @@ const Research = () => {
 
           {/* Global Trends Tab */}
           <TabsContent value="trends" className="space-y-6">
+            {/* Regional Analysis */}
+            <div className="grid lg:grid-cols-3 gap-6">
+              <Card>
+                <CardContent className="pt-6">
+                  <div className="flex items-center gap-2 mb-4">
+                    <Globe className="h-5 w-5 text-primary" />
+                    <h3 className="text-lg font-semibold text-foreground">Americas</h3>
+                  </div>
+                  <div className="h-40 flex items-center justify-center bg-muted/30 rounded-lg mb-4">
+                    <p className="text-muted-foreground text-sm">Regional Chart</p>
+                  </div>
+                  <p className="text-success text-sm font-medium">↗ +2.8% Growth</p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="pt-6">
+                  <div className="flex items-center gap-2 mb-4">
+                    <Globe className="h-5 w-5 text-primary" />
+                    <h3 className="text-lg font-semibold text-foreground">Europe</h3>
+                  </div>
+                  <div className="h-40 flex items-center justify-center bg-muted/30 rounded-lg mb-4">
+                    <p className="text-muted-foreground text-sm">Regional Chart</p>
+                  </div>
+                  <p className="text-success text-sm font-medium">↗ +1.4% Growth</p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="pt-6">
+                  <div className="flex items-center gap-2 mb-4">
+                    <Globe className="h-5 w-5 text-primary" />
+                    <h3 className="text-lg font-semibold text-foreground">Asia-Pacific</h3>
+                  </div>
+                  <div className="h-40 flex items-center justify-center bg-muted/30 rounded-lg mb-4">
+                    <p className="text-muted-foreground text-sm">Regional Chart</p>
+                  </div>
+                  <p className="text-success text-sm font-medium">↗ +3.5% Growth</p>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Emerging Global Trends */}
             <Card>
               <CardContent className="pt-6">
-                <h3 className="text-lg font-semibold text-foreground mb-4">Global Market Trends</h3>
-                <p className="text-muted-foreground">Coming soon - Global trends analysis and insights</p>
+                <h3 className="text-lg font-semibold text-foreground mb-4">Emerging Global Trends</h3>
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div className="p-4 rounded-lg border border-border bg-card hover:bg-accent/5 transition-colors">
+                    <div className="flex items-start justify-between mb-2">
+                      <h4 className="font-medium text-foreground">AI & Automation</h4>
+                      <span className="text-xs px-2 py-1 rounded-full bg-destructive/10 text-destructive">High Impact</span>
+                    </div>
+                    <p className="text-sm text-muted-foreground mb-3">Rapid adoption across industries driving innovation</p>
+                    <div className="flex items-center justify-between">
+                      <span className="text-success text-sm font-medium">↗ +45%</span>
+                      <Button variant="link" size="sm" className="text-primary">Explore</Button>
+                    </div>
+                  </div>
+
+                  <div className="p-4 rounded-lg border border-border bg-card hover:bg-accent/5 transition-colors">
+                    <div className="flex items-start justify-between mb-2">
+                      <h4 className="font-medium text-foreground">Sustainable Finance</h4>
+                      <span className="text-xs px-2 py-1 rounded-full bg-destructive/10 text-destructive">High Impact</span>
+                    </div>
+                    <p className="text-sm text-muted-foreground mb-3">ESG investments reaching record levels globally</p>
+                    <div className="flex items-center justify-between">
+                      <span className="text-success text-sm font-medium">↗ +38%</span>
+                      <Button variant="link" size="sm" className="text-primary">Explore</Button>
+                    </div>
+                  </div>
+
+                  <div className="p-4 rounded-lg border border-border bg-card hover:bg-accent/5 transition-colors">
+                    <div className="flex items-start justify-between mb-2">
+                      <h4 className="font-medium text-foreground">Digital Currencies</h4>
+                      <span className="text-xs px-2 py-1 rounded-full bg-warning/10 text-warning">Medium Impact</span>
+                    </div>
+                    <p className="text-sm text-muted-foreground mb-3">Central banks exploring digital currency options</p>
+                    <div className="flex items-center justify-between">
+                      <span className="text-success text-sm font-medium">↗ +29%</span>
+                      <Button variant="link" size="sm" className="text-primary">Explore</Button>
+                    </div>
+                  </div>
+
+                  <div className="p-4 rounded-lg border border-border bg-card hover:bg-accent/5 transition-colors">
+                    <div className="flex items-start justify-between mb-2">
+                      <h4 className="font-medium text-foreground">Healthcare Innovation</h4>
+                      <span className="text-xs px-2 py-1 rounded-full bg-destructive/10 text-destructive">High Impact</span>
+                    </div>
+                    <p className="text-sm text-muted-foreground mb-3">Biotechnology breakthroughs accelerating development</p>
+                    <div className="flex items-center justify-between">
+                      <span className="text-success text-sm font-medium">↗ +34%</span>
+                      <Button variant="link" size="sm" className="text-primary">Explore</Button>
+                    </div>
+                  </div>
+
+                  <div className="p-4 rounded-lg border border-border bg-card hover:bg-accent/5 transition-colors">
+                    <div className="flex items-start justify-between mb-2">
+                      <h4 className="font-medium text-foreground">Remote Work Tech</h4>
+                      <span className="text-xs px-2 py-1 rounded-full bg-warning/10 text-warning">Medium Impact</span>
+                    </div>
+                    <p className="text-sm text-muted-foreground mb-3">Collaboration tools evolving for hybrid workforces</p>
+                    <div className="flex items-center justify-between">
+                      <span className="text-success text-sm font-medium">↗ +22%</span>
+                      <Button variant="link" size="sm" className="text-primary">Explore</Button>
+                    </div>
+                  </div>
+
+                  <div className="p-4 rounded-lg border border-border bg-card hover:bg-accent/5 transition-colors">
+                    <div className="flex items-start justify-between mb-2">
+                      <h4 className="font-medium text-foreground">Clean Energy</h4>
+                      <span className="text-xs px-2 py-1 rounded-full bg-destructive/10 text-destructive">High Impact</span>
+                    </div>
+                    <p className="text-sm text-muted-foreground mb-3">Renewable energy investments surging worldwide</p>
+                    <div className="flex items-center justify-between">
+                      <span className="text-success text-sm font-medium">↗ +41%</span>
+                      <Button variant="link" size="sm" className="text-primary">Explore</Button>
+                    </div>
+                  </div>
+                </div>
               </CardContent>
             </Card>
+
+            {/* Economic Indicators & Market Sentiment */}
+            <div className="grid lg:grid-cols-2 gap-6">
+              <Card>
+                <CardContent className="pt-6">
+                  <h3 className="text-lg font-semibold text-foreground mb-4">Economic Indicators</h3>
+                  <div className="space-y-3">
+                    {[
+                      { label: "Global GDP Growth", value: "3.2%", positive: true },
+                      { label: "Inflation Rate (Global Avg)", value: "2.8%", positive: false },
+                      { label: "Unemployment Rate", value: "5.1%", positive: false },
+                      { label: "Interest Rates (Avg)", value: "4.5%", positive: true },
+                      { label: "Trade Volume", value: "+6.7%", positive: true },
+                    ].map((indicator, i) => (
+                      <div key={i} className="flex items-center justify-between p-3 rounded-lg bg-muted/30">
+                        <span className="text-sm text-foreground">{indicator.label}</span>
+                        <span className={`text-sm font-medium ${indicator.positive ? "text-success" : "text-destructive"}`}>
+                          {indicator.value} {indicator.positive ? "↗" : "↘"}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="pt-6">
+                  <h3 className="text-lg font-semibold text-foreground mb-4">Market Sentiment by Region</h3>
+                  <div className="space-y-4">
+                    {[
+                      { region: "North America", sentiment: "Bullish", value: 78, color: "bg-success" },
+                      { region: "Europe", sentiment: "Neutral", value: 58, color: "bg-muted" },
+                      { region: "Asia", sentiment: "Bullish", value: 82, color: "bg-success" },
+                      { region: "Latin America", sentiment: "Neutral", value: 52, color: "bg-muted" },
+                      { region: "Middle East", sentiment: "Bearish", value: 45, color: "bg-destructive" },
+                    ].map((item, i) => (
+                      <div key={i}>
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="text-sm font-medium text-foreground">{item.region}</span>
+                          <div className="flex items-center gap-2">
+                            <span className={`text-sm ${
+                              item.sentiment === "Bullish" ? "text-success" : 
+                              item.sentiment === "Bearish" ? "text-destructive" : "text-muted-foreground"
+                            }`}>
+                              {item.sentiment}
+                            </span>
+                            <span className="text-sm text-muted-foreground">{item.value}</span>
+                          </div>
+                        </div>
+                        <div className="h-2 bg-muted rounded-full overflow-hidden">
+                          <div className={`h-full ${item.color}`} style={{ width: `${item.value}%` }} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
         </Tabs>
       </div>

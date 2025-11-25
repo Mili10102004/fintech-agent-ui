@@ -12,6 +12,15 @@ import {
   LogOut,
   User
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -26,7 +35,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
     { name: "Portfolio Agent", href: "/portfolio", icon: Briefcase },
     { name: "Risk Agent", href: "/risk", icon: Shield },
     { name: "Compliance Agent", href: "/compliance", icon: FileText },
-    { name: "Client Communication", href: "/communication", icon: MessageSquare },
+    { name: "Client Communication", href: "/client-communication", icon: MessageSquare },
   ];
 
   const isActive = (path: string) => location.pathname === path;
@@ -46,9 +55,34 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
             </div>
           </div>
           
-          <Button variant="ghost" size="icon">
-            <User className="h-5 w-5" />
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" className="relative h-10 w-10 rounded-full">
+                <Avatar>
+                  <AvatarFallback className="bg-primary text-primary-foreground">
+                    <User className="h-5 w-5" />
+                  </AvatarFallback>
+                </Avatar>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-56" align="end">
+              <DropdownMenuLabel>My Account</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem asChild>
+                <Link to="/profile" className="cursor-pointer">Profile Settings</Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to="/settings" className="cursor-pointer">Account Settings</Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to="/preferences" className="cursor-pointer">Preferences</Link>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem asChild>
+                <Link to="/login" className="cursor-pointer text-destructive">Log out</Link>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </header>
 
