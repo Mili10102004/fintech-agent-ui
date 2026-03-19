@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body[data-theme="classic"] {
+  --gold: #b89242;
+  --gold-light: #e8d29b;
+  --gold-dark: #82622a;
+  --ink: #11151b;
+  --ink-mid: #1a212b;
+  --ink-soft: #303a48;
+  --fog: #f7f2e8;
+  --fog-mid: #e7ddcb;
+  --muted: #736a5c;
+  --accent: #264f47;
+  --accent-light: #e0ece7;
+  --danger: #b54747;
+  color-scheme: light;
+}
+
+body[data-theme="light"] {
+  --gold: #b89242;
+  --gold-light: #ead6a5;
+  --gold-dark: #86652e;
+  --ink: #1a1f27;
+  --ink-mid: #252d39;
+  --ink-soft: #394453;
+  --fog: #fdfaf4;
+  --fog-mid: #eee5d8;
+  --muted: #7b7262;
+  --accent: #2c5b52;
+  --accent-light: #e4efea;
+  --danger: #bd5252;
+  color-scheme: light;
+}
+
+.app-loading {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at top right, rgba(184, 146, 66, 0.16), transparent 30%),
+    linear-gradient(180deg, #fcf8ef, var(--fog));
+  padding: 2rem;
+}
+
+.app-loading-card {
+  width: min(420px, 100%);
+  background: rgba(255, 253, 252, 0.92);
+  border: 1px solid rgba(184, 146, 66, 0.22);
+  border-radius: 18px;
+  padding: 2rem;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(17, 21, 27, 0.08);
+}
+
+.app-loading-logo {
+  font-family: var(--font-playfair-display), serif;
+  font-size: 2rem;
+  font-weight: 900;
+  color: var(--ink);
+  margin-bottom: 0.75rem;
+}
+
+.app-loading-logo span {
+  color: var(--gold);
+}
+
+.app-loading-text {
+  font-family: var(--font-dm-sans), sans-serif;
+  color: var(--muted);
+  font-size: 0.95rem;
+}

@@ -1,0 +1,3188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chanakya — AI Agents for AMC Automation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #F0D98A;
+    --gold-dark: #8B6B2A;
+    --ink: #0D0E10;
+    --ink-mid: #1E2025;
+    --ink-soft: #2D3038;
+    --fog: #F5F4F0;
+    --fog-mid: #EBEBDE;
+    --muted: #8A8878;
+    --accent: #2A6B5F;
+    --accent-light: #E0EDE9;
+    --danger: #C94545;
+    --radius: 6px;
+    --radius-lg: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--fog);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.65;
+  }
+
+  /* --- NAVIGATION --- */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(245, 244, 240, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--fog-mid);
+    padding: 0 2rem;
+    height: 60px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 900;
+    color: var(--ink);
+    letter-spacing: -0.5px;
+    cursor: pointer;
+  }
+  .nav-logo span { color: var(--gold); }
+  .nav-links { display: flex; align-items: center; gap: 2rem; }
+  .nav-links a {
+    font-size: 14px; font-weight: 400; color: var(--muted);
+    text-decoration: none; cursor: pointer;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--ink); }
+  .nav-cta {
+    background: var(--ink); color: var(--fog);
+    padding: 8px 20px; border-radius: var(--radius);
+    font-size: 14px; font-weight: 500; border: none;
+    cursor: pointer; transition: background 0.2s;
+  }
+  .nav-cta:hover { background: var(--ink-soft); }
+
+  /* --- PAGE SYSTEM --- */
+  .page { display: none; padding-top: 60px; min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* --- SHARED COMPONENTS --- */
+  .section { padding: 5rem 2rem; max-width: 1100px; margin: 0 auto; }
+  .section-sm { padding: 3rem 2rem; max-width: 1100px; margin: 0 auto; }
+
+  .eyebrow {
+    font-size: 11px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--gold-dark); margin-bottom: 1rem;
+  }
+
+  h1, h2, h3, h4 { font-family: 'Playfair Display', serif; line-height: 1.15; }
+  h1 { font-size: clamp(2.6rem, 5vw, 4.2rem); font-weight: 900; }
+  h2 { font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 700; }
+  h3 { font-size: 1.3rem; font-weight: 700; }
+
+  .btn-primary {
+    background: var(--gold); color: var(--ink);
+    padding: 13px 28px; border-radius: var(--radius);
+    font-size: 15px; font-weight: 500; border: none;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+    transition: background 0.2s, transform 0.1s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-primary:hover { background: var(--gold-light); transform: translateY(-1px); }
+
+  .btn-outline {
+    background: transparent; color: var(--ink);
+    padding: 13px 28px; border-radius: var(--radius);
+    font-size: 15px; font-weight: 400; border: 1.5px solid var(--ink);
+    cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+    transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+  }
+  .btn-outline:hover { background: var(--ink); color: var(--fog); }
+
+  .btn-ghost {
+    background: transparent; color: var(--muted);
+    padding: 10px 20px; border-radius: var(--radius);
+    font-size: 14px; font-weight: 400; border: 1px solid var(--fog-mid);
+    cursor: pointer; transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+  }
+  .btn-ghost:hover { border-color: var(--muted); color: var(--ink); }
+
+  .card {
+    background: white; border-radius: var(--radius-lg);
+    border: 1px solid var(--fog-mid);
+    padding: 1.75rem;
+  }
+
+  .gold-line {
+    width: 40px; height: 3px; background: var(--gold);
+    margin: 1.2rem 0;
+  }
+
+  .badge {
+    display: inline-block; background: var(--accent-light);
+    color: var(--accent); font-size: 11px; font-weight: 500;
+    padding: 3px 10px; border-radius: 100px; letter-spacing: 0.5px;
+  }
+
+  .tag {
+    display: inline-block; background: var(--fog-mid);
+    color: var(--muted); font-size: 12px;
+    padding: 4px 10px; border-radius: 100px;
+  }
+
+  /* ============================================================
+     HOME PAGE
+  ============================================================ */
+
+  /* Hero */
+  .hero {
+    background: var(--ink);
+    color: white;
+    padding: 6rem 2rem 5rem;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 80% at 70% 50%, rgba(201,168,76,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-grid {
+    max-width: 1100px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+  }
+  .hero-eyebrow { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); margin-bottom: 1.2rem; }
+  .hero h1 { color: white; margin-bottom: 1.5rem; }
+  .hero h1 em { font-style: normal; color: var(--gold); }
+  .hero-sub { font-size: 18px; color: rgba(255,255,255,0.65); margin-bottom: 2.5rem; font-weight: 300; max-width: 460px; }
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .hero-btns .btn-outline { border-color: rgba(255,255,255,0.3); color: white; }
+  .hero-btns .btn-outline:hover { background: rgba(255,255,255,0.1); }
+
+  .hero-visual {
+    background: var(--ink-mid);
+    border-radius: 16px;
+    border: 1px solid rgba(201,168,76,0.25);
+    padding: 1.5rem;
+    position: relative;
+  }
+  .hero-dash-top {
+    display: flex; gap: 6px; margin-bottom: 1rem;
+  }
+  .hero-dash-top span {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+  }
+  .hero-dash-top span:first-child { background: #ff5f57; }
+  .hero-dash-top span:nth-child(2) { background: #febc2e; }
+  .hero-dash-top span:nth-child(3) { background: #28c840; }
+
+  .mini-chart { margin-bottom: 1rem; }
+  .chart-bars { display: flex; align-items: flex-end; gap: 4px; height: 60px; }
+  .bar {
+    flex: 1; border-radius: 3px 3px 0 0;
+    background: rgba(201,168,76,0.25);
+  }
+  .bar.hi { background: var(--gold); }
+
+  .agent-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 1rem; }
+  .agent-pill {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.75);
+    font-size: 11px; padding: 5px 12px;
+    border-radius: 100px;
+  }
+  .agent-pill.active {
+    background: rgba(201,168,76,0.2);
+    border-color: var(--gold);
+    color: var(--gold-light);
+  }
+
+  .ticker-row {
+    display: flex; gap: 1rem; margin-top: 1rem;
+    overflow: hidden;
+  }
+  .ticker-item {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 6px; padding: 8px 12px;
+    font-size: 11px;
+  }
+  .ticker-item .sym { color: rgba(255,255,255,0.5); }
+  .ticker-item .val { color: white; font-weight: 500; display: block; }
+  .ticker-item .chg { color: #4CAF50; font-size: 10px; }
+  .ticker-item .chg.neg { color: #F44336; }
+
+  /* Stats bar */
+  .stats-bar {
+    background: var(--ink-soft);
+    color: white;
+    padding: 1.5rem 2rem;
+  }
+  .stats-inner {
+    max-width: 1100px; margin: 0 auto;
+    display: flex; justify-content: space-around; flex-wrap: wrap; gap: 1.5rem;
+  }
+  .stat-item { text-align: center; }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: var(--gold); display: block; }
+  .stat-label { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+  /* Problem / Solution */
+  .prob-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 3rem; }
+  .prob-card {
+    background: #FFF8F8; border: 1px solid #FFDEDE;
+    border-radius: var(--radius-lg); padding: 1.5rem;
+  }
+  .prob-card .icon { font-size: 1.5rem; margin-bottom: 0.75rem; }
+  .prob-card h4 { font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; font-family: 'DM Sans', sans-serif; }
+  .prob-card p { font-size: 14px; color: var(--muted); }
+
+  .sol-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; margin-top: 2.5rem; }
+  .sol-card {
+    background: white; border: 1px solid var(--fog-mid);
+    border-radius: var(--radius-lg); padding: 1.25rem 1rem; text-align: center;
+    transition: transform 0.2s, box-shadow 0.2s; cursor: default;
+  }
+  .sol-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+  .sol-icon {
+    width: 44px; height: 44px; margin: 0 auto 0.75rem;
+    background: var(--fog-mid); border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .sol-card h4 { font-size: 13px; font-weight: 500; font-family: 'DM Sans', sans-serif; color: var(--ink); }
+
+  /* Testimonials */
+  .testimonials { background: var(--ink); color: white; padding: 5rem 2rem; }
+  .test-inner { max-width: 1100px; margin: 0 auto; }
+  .test-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 3rem; }
+  .test-card {
+    background: var(--ink-mid); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: var(--radius-lg); padding: 1.75rem;
+  }
+  .test-card .quote { font-size: 15px; color: rgba(255,255,255,0.8); font-style: italic; margin-bottom: 1.25rem; line-height: 1.7; }
+  .test-author { display: flex; align-items: center; gap: 10px; }
+  .test-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--gold-dark); display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; color: var(--gold-light);
+  }
+  .test-name { font-size: 13px; font-weight: 500; color: white; }
+  .test-role { font-size: 11px; color: var(--muted); }
+  .test-logos { display: flex; gap: 1.5rem; align-items: center; margin-top: 2.5rem; flex-wrap: wrap; }
+  .test-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 14px; color: rgba(255,255,255,0.3);
+    letter-spacing: 1px; font-weight: 700;
+  }
+
+  /* Footer CTA */
+  .footer-cta { background: var(--gold); padding: 4rem 2rem; text-align: center; }
+  .footer-cta h2 { color: var(--ink); margin-bottom: 0.75rem; }
+  .footer-cta p { color: var(--ink-soft); margin-bottom: 2rem; font-size: 16px; }
+  .email-row { display: flex; gap: 0.75rem; max-width: 400px; margin: 0 auto; }
+  .email-row input {
+    flex: 1; padding: 12px 16px; border-radius: var(--radius);
+    border: 1.5px solid var(--gold-dark); background: rgba(255,255,255,0.8);
+    font-size: 14px; font-family: 'DM Sans', sans-serif; outline: none;
+  }
+  .email-row input:focus { border-color: var(--ink); background: white; }
+  .btn-ink {
+    background: var(--ink); color: white; padding: 12px 24px;
+    border: none; border-radius: var(--radius); font-size: 14px; font-weight: 500;
+    cursor: pointer; font-family: 'DM Sans', sans-serif; white-space: nowrap;
+    transition: background 0.2s;
+  }
+  .btn-ink:hover { background: var(--ink-soft); }
+
+  /* Footer bar */
+  .footer-bar {
+    background: var(--ink); color: rgba(255,255,255,0.4);
+    font-size: 12px; padding: 1.5rem 2rem;
+    display: flex; justify-content: space-between; align-items: center;
+    max-width: 100%;
+  }
+  .footer-logo { font-family: 'Playfair Display', serif; color: white; font-weight: 700; font-size: 14px; }
+  .footer-links { display: flex; gap: 1.5rem; }
+  .footer-links a { color: rgba(255,255,255,0.4); text-decoration: none; cursor: pointer; }
+  .footer-links a:hover { color: white; }
+
+  /* ============================================================
+     FEATURES PAGE
+  ============================================================ */
+  .features-hero {
+    background: white; border-bottom: 1px solid var(--fog-mid);
+    padding: 4rem 2rem 3rem; text-align: center;
+  }
+  .features-hero h1 { font-size: 2.8rem; }
+  .features-hero p { color: var(--muted); max-width: 560px; margin: 1rem auto 0; }
+
+  .agent-section {
+    padding: 4rem 2rem; max-width: 1100px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+  }
+  .agent-section.reverse { direction: rtl; }
+  .agent-section.reverse > * { direction: ltr; }
+  .agent-section .agent-info .eyebrow { margin-bottom: 0.5rem; }
+  .agent-section .agent-info h2 { margin-bottom: 0.75rem; font-size: 1.9rem; }
+  .agent-section .agent-info p { color: var(--muted); margin-bottom: 1.5rem; }
+  .feature-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .feature-list li {
+    font-size: 14px; color: var(--ink-soft);
+    padding-left: 20px; position: relative;
+  }
+  .feature-list li::before {
+    content: ''; position: absolute; left: 0; top: 8px;
+    width: 6px; height: 6px; border-radius: 50%; background: var(--gold);
+  }
+
+  .agent-visual {
+    background: var(--ink); border-radius: var(--radius-lg);
+    padding: 1.5rem; position: relative; overflow: hidden;
+  }
+  .agent-visual::after {
+    content: ''; position: absolute;
+    top: -20px; right: -20px; width: 120px; height: 120px;
+    background: radial-gradient(circle, rgba(201,168,76,0.15), transparent 60%);
+  }
+  .av-label { font-size: 10px; color: rgba(255,255,255,0.4); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 1rem; }
+  .av-metric { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--gold); margin-bottom: 4px; }
+  .av-sub { font-size: 12px; color: rgba(255,255,255,0.5); margin-bottom: 1.5rem; }
+  .av-bars { display: flex; flex-direction: column; gap: 8px; }
+  .av-bar-row { display: flex; align-items: center; gap: 10px; font-size: 11px; color: rgba(255,255,255,0.5); }
+  .av-bar-fill { height: 4px; border-radius: 2px; background: var(--gold); opacity: 0.7; }
+  .av-bar-fill.lo { background: var(--accent); opacity: 0.9; }
+  .av-bar-fill.med { background: rgba(255,255,255,0.25); }
+  .av-bar-track { flex: 1; height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; overflow: hidden; }
+
+  .divider { border: none; border-top: 1px solid var(--fog-mid); margin: 0; }
+
+  /* Workflow */
+  .workflow-section { background: white; padding: 5rem 2rem; }
+  .workflow-inner { max-width: 1100px; margin: 0 auto; }
+  .workflow-flow { display: flex; align-items: center; gap: 0; margin-top: 3rem; overflow-x: auto; }
+  .flow-node {
+    background: var(--fog); border: 1px solid var(--fog-mid);
+    border-radius: var(--radius-lg); padding: 1rem 1.25rem;
+    min-width: 140px; text-align: center; flex-shrink: 0;
+  }
+  .flow-node.center { background: var(--ink); color: white; min-width: 160px; }
+  .flow-node.center h4 { color: white; }
+  .flow-node .fn-icon { font-size: 1.5rem; margin-bottom: 6px; }
+  .flow-node h4 { font-size: 13px; font-family: 'DM Sans', sans-serif; font-weight: 500; }
+  .flow-node p { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .flow-node.center p { color: rgba(255,255,255,0.5); }
+  .flow-arrow {
+    color: var(--gold); font-size: 1.5rem;
+    padding: 0 8px; flex-shrink: 0;
+  }
+
+  /* Comparison Table */
+  .comparison-section { padding: 5rem 2rem; max-width: 1100px; margin: 0 auto; }
+  .comp-table { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 2.5rem; background: white; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--fog-mid); }
+  .comp-table thead th { padding: 14px 20px; text-align: left; font-size: 13px; font-weight: 500; background: var(--fog); border-bottom: 1px solid var(--fog-mid); }
+  .comp-table thead th:first-child { color: var(--muted); }
+  .comp-table thead th.chanakya { background: var(--ink); color: var(--gold); }
+  .comp-table tbody td { padding: 13px 20px; font-size: 14px; border-bottom: 1px solid var(--fog-mid); }
+  .comp-table tbody tr:last-child td { border-bottom: none; }
+  .comp-table .check { color: #2A9D5C; font-size: 16px; }
+  .comp-table .cross { color: #C94545; font-size: 16px; }
+  .comp-table .partial { color: var(--gold-dark); font-size: 12px; }
+
+  /* ============================================================
+     INTEGRATIONS PAGE
+  ============================================================ */
+  .integrations-hero {
+    background: var(--ink-mid); color: white;
+    padding: 4.5rem 2rem; text-align: center;
+  }
+  .integrations-hero h1 { color: white; font-size: 2.8rem; }
+  .integrations-hero p { color: rgba(255,255,255,0.55); max-width: 560px; margin: 1rem auto 0; }
+
+  .integration-logos { padding: 4rem 2rem; max-width: 1100px; margin: 0 auto; }
+  .logo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; margin-top: 2.5rem; }
+  .logo-card {
+    background: white; border: 1px solid var(--fog-mid);
+    border-radius: var(--radius-lg); padding: 1.5rem;
+    display: flex; align-items: center; gap: 12px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: default;
+  }
+  .logo-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.07); }
+  .logo-icon {
+    width: 40px; height: 40px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 700; flex-shrink: 0;
+  }
+  .logo-card h4 { font-size: 14px; font-weight: 500; font-family: 'DM Sans', sans-serif; }
+  .logo-card p { font-size: 12px; color: var(--muted); }
+
+  .how-it-works { background: var(--fog-mid); padding: 5rem 2rem; }
+  .hiw-inner { max-width: 1100px; margin: 0 auto; }
+  .hiw-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 3rem; }
+  .hiw-card {
+    background: white; border-radius: var(--radius-lg);
+    border: 1px solid rgba(0,0,0,0.06); padding: 2rem;
+  }
+  .hiw-num {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--ink); color: var(--gold);
+    font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 1rem;
+  }
+  .hiw-card h3 { font-size: 1.1rem; margin-bottom: 0.5rem; }
+  .hiw-card p { font-size: 14px; color: var(--muted); }
+
+  .api-cta-section { padding: 4rem 2rem; text-align: center; }
+  .api-cta-section h2 { margin-bottom: 0.75rem; }
+  .api-cta-section p { color: var(--muted); max-width: 480px; margin: 0 auto 2rem; }
+
+  /* ============================================================
+     FAQ PAGE
+  ============================================================ */
+  .faq-hero {
+    background: white; border-bottom: 1px solid var(--fog-mid);
+    padding: 4rem 2rem 3rem; text-align: center;
+  }
+  .faq-hero h1 { font-size: 2.6rem; margin-bottom: 0.75rem; }
+  .faq-hero p { color: var(--muted); }
+  .faq-search {
+    margin: 1.5rem auto 0; max-width: 440px;
+    display: flex; gap: 0;
+  }
+  .faq-search input {
+    flex: 1; padding: 12px 16px; border-radius: var(--radius) 0 0 var(--radius);
+    border: 1.5px solid var(--fog-mid); border-right: none;
+    font-size: 14px; font-family: 'DM Sans', sans-serif; outline: none;
+    background: var(--fog);
+  }
+  .faq-search input:focus { border-color: var(--gold); }
+  .faq-search button {
+    padding: 12px 20px; background: var(--ink); color: white;
+    border: none; border-radius: 0 var(--radius) var(--radius) 0;
+    font-size: 14px; cursor: pointer;
+  }
+
+  .faq-content { max-width: 760px; margin: 0 auto; padding: 3rem 2rem 5rem; }
+  .faq-item { border-bottom: 1px solid var(--fog-mid); }
+  .faq-q {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.25rem 0; cursor: pointer; gap: 1rem;
+  }
+  .faq-q h4 { font-size: 15px; font-weight: 500; font-family: 'DM Sans', sans-serif; }
+  .faq-icon {
+    width: 24px; height: 24px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--fog-mid); border-radius: 50%;
+    font-size: 14px; color: var(--muted); transition: transform 0.2s, background 0.2s;
+  }
+  .faq-item.open .faq-icon { transform: rotate(45deg); background: var(--gold); color: var(--ink); }
+  .faq-a { display: none; padding: 0 0 1.25rem; font-size: 14px; color: var(--muted); line-height: 1.8; }
+  .faq-item.open .faq-a { display: block; }
+  .faq-agent-tag { display: inline-block; background: var(--fog-mid); color: var(--muted); font-size: 11px; padding: 2px 8px; border-radius: 4px; margin-left: 8px; }
+
+  /* ============================================================
+     PRICING PAGE
+  ============================================================ */
+  .pricing-hero { background: white; padding: 4rem 2rem; text-align: center; border-bottom: 1px solid var(--fog-mid); }
+  .pricing-hero h1 { font-size: 2.8rem; margin-bottom: 0.75rem; }
+  .pricing-hero p { color: var(--muted); }
+
+  .toggle-row { display: flex; align-items: center; gap: 12px; justify-content: center; margin-top: 1.5rem; }
+  .toggle-label { font-size: 14px; color: var(--muted); }
+  .toggle-label.active { color: var(--ink); font-weight: 500; }
+  .toggle-switch {
+    width: 44px; height: 24px; background: var(--ink);
+    border-radius: 12px; cursor: pointer; position: relative;
+    border: none; outline: none;
+  }
+  .toggle-switch::after {
+    content: ''; position: absolute;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: white; top: 3px; left: 3px;
+    transition: transform 0.2s;
+  }
+  .toggle-switch.annual::after { transform: translateX(20px); }
+  .discount-badge {
+    background: var(--accent-light); color: var(--accent);
+    font-size: 11px; font-weight: 500; padding: 3px 8px; border-radius: 4px;
+  }
+
+  .pricing-cards { padding: 4rem 2rem; max-width: 1100px; margin: 0 auto; }
+  .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  .plan-card {
+    background: white; border: 1px solid var(--fog-mid);
+    border-radius: var(--radius-lg); padding: 2rem;
+    position: relative; display: flex; flex-direction: column;
+  }
+  .plan-card.featured {
+    background: var(--ink); color: white;
+    border-color: var(--gold);
+  }
+  .popular-badge {
+    position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+    background: var(--gold); color: var(--ink);
+    font-size: 11px; font-weight: 600; padding: 4px 14px; border-radius: 100px;
+    white-space: nowrap;
+  }
+  .plan-name { font-size: 12px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 0.75rem; }
+  .plan-card.featured .plan-name { color: rgba(255,255,255,0.5); }
+  .plan-price {
+    font-family: 'Playfair Display', serif; font-size: 2.8rem;
+    font-weight: 900; margin-bottom: 0.25rem;
+  }
+  .plan-price sup { font-size: 1.2rem; font-weight: 400; }
+  .plan-period { font-size: 13px; color: var(--muted); margin-bottom: 1.5rem; }
+  .plan-card.featured .plan-period { color: rgba(255,255,255,0.5); }
+  .plan-desc { font-size: 14px; color: var(--muted); margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--fog-mid); }
+  .plan-card.featured .plan-desc { color: rgba(255,255,255,0.6); border-color: rgba(255,255,255,0.12); }
+  .plan-features { list-style: none; flex: 1; display: flex; flex-direction: column; gap: 10px; margin-bottom: 2rem; }
+  .plan-features li { font-size: 14px; padding-left: 22px; position: relative; }
+  .plan-features li::before {
+    content: '✓'; position: absolute; left: 0;
+    color: var(--accent); font-weight: 500; font-size: 13px;
+  }
+  .plan-card.featured .plan-features li { color: rgba(255,255,255,0.8); }
+  .plan-card.featured .plan-features li::before { color: var(--gold); }
+  .plan-features li.dim { color: var(--muted); }
+  .plan-features li.dim::before { color: var(--fog-mid); content: '–'; }
+  .plan-card.featured .plan-features li.dim { color: rgba(255,255,255,0.3); }
+  .plan-features li.dim::before { color: #ccc; }
+  .plan-btn-full {
+    display: block; width: 100%; padding: 12px; border-radius: var(--radius);
+    font-size: 14px; font-weight: 500; font-family: 'DM Sans', sans-serif;
+    cursor: pointer; border: 1.5px solid var(--fog-mid); background: var(--fog);
+    color: var(--ink); transition: all 0.2s; text-align: center;
+  }
+  .plan-btn-full:hover { background: var(--ink); color: white; border-color: var(--ink); }
+  .plan-card.featured .plan-btn-full {
+    background: var(--gold); color: var(--ink); border-color: var(--gold);
+  }
+  .plan-card.featured .plan-btn-full:hover { background: var(--gold-light); }
+
+  .guarantee-row { text-align: center; margin-top: 2rem; font-size: 13px; color: var(--muted); }
+  .guarantee-row strong { color: var(--ink); }
+
+  /* ============================================================
+     AUTH PAGES
+  ============================================================ */
+  .auth-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--fog); padding: 2rem; }
+  .auth-card {
+    background: white; border: 1px solid var(--fog-mid);
+    border-radius: var(--radius-lg); padding: 2.5rem;
+    width: 100%; max-width: 420px;
+  }
+  .auth-logo {
+    font-family: 'Playfair Display', serif; font-size: 1.8rem;
+    font-weight: 900; text-align: center; margin-bottom: 0.5rem;
+    color: var(--ink);
+  }
+  .auth-logo span { color: var(--gold); }
+  .auth-tagline { text-align: center; font-size: 13px; color: var(--muted); margin-bottom: 2rem; }
+  .auth-divider { display: flex; align-items: center; gap: 12px; margin: 1.5rem 0; }
+  .auth-divider span { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--fog-mid); }
+
+  .form-group { margin-bottom: 1rem; }
+  .form-group label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 5px; color: var(--ink-soft); }
+  .form-group input {
+    width: 100%; padding: 10px 14px; border-radius: var(--radius);
+    border: 1.5px solid var(--fog-mid); font-size: 14px;
+    font-family: 'DM Sans', sans-serif; outline: none;
+    transition: border-color 0.2s; background: var(--fog);
+  }
+  .form-group input:focus { border-color: var(--gold); background: white; }
+  .form-group input.error { border-color: var(--danger); }
+  .field-error { font-size: 11px; color: var(--danger); margin-top: 4px; display: none; }
+  .field-error.show { display: block; }
+
+  .form-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+  .remember-row { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+  .forgot-link { font-size: 13px; color: var(--gold-dark); cursor: pointer; text-decoration: none; }
+  .forgot-link:hover { text-decoration: underline; }
+
+  .btn-auth {
+    width: 100%; padding: 12px; background: var(--ink); color: white;
+    border: none; border-radius: var(--radius); font-size: 15px; font-weight: 500;
+    cursor: pointer; font-family: 'DM Sans', sans-serif; transition: background 0.2s;
+    margin-bottom: 1rem;
+  }
+  .btn-auth:hover { background: var(--ink-soft); }
+  .btn-social {
+    width: 100%; padding: 11px; background: white; color: var(--ink);
+    border: 1.5px solid var(--fog-mid); border-radius: var(--radius);
+    font-size: 14px; font-weight: 400; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; transition: border-color 0.2s, background 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin-bottom: 0.75rem;
+  }
+  .btn-social:hover { border-color: var(--muted); background: var(--fog); }
+  .btn-social .social-icon { width: 18px; height: 18px; }
+  .auth-switch { text-align: center; font-size: 13px; color: var(--muted); margin-top: 1.5rem; }
+  .auth-switch a { color: var(--gold-dark); cursor: pointer; font-weight: 500; }
+  .auth-switch a:hover { text-decoration: underline; }
+
+  .auth-terms { font-size: 11px; color: var(--muted); text-align: center; margin-top: 1rem; line-height: 1.6; }
+  .auth-terms a { color: var(--gold-dark); }
+
+  /* ============================================================
+     RESPONSIVE
+  ============================================================ */
+  @media (max-width: 768px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero-visual { display: none; }
+    .prob-grid { grid-template-columns: 1fr; }
+    .sol-grid { grid-template-columns: repeat(3, 1fr); }
+    .test-grid { grid-template-columns: 1fr; }
+    .agent-section, .agent-section.reverse { grid-template-columns: 1fr; }
+    .logo-grid { grid-template-columns: repeat(2, 1fr); }
+    .hiw-cards { grid-template-columns: 1fr; }
+    .pricing-grid { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+  }
+
+  /* ============================================================
+     DASHBOARD PAGE
+  ============================================================ */
+  .dash-layout {
+    display: flex; min-height: calc(100vh - 60px);
+    background: var(--fog);
+  }
+
+  /* Sidebar */
+  .dash-sidebar {
+    width: 240px; flex-shrink: 0;
+    background: var(--ink);
+    display: flex; flex-direction: column;
+    padding: 1.5rem 0;
+    position: sticky; top: 60px; height: calc(100vh - 60px);
+    overflow-y: auto;
+  }
+  .sidebar-section-label {
+    font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+    color: rgba(255,255,255,0.25); padding: 0 1.25rem; margin: 1.25rem 0 0.5rem;
+  }
+  .sidebar-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 1.25rem; cursor: pointer;
+    font-size: 13px; color: rgba(255,255,255,0.55);
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+  }
+  .sidebar-item:hover { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.85); }
+  .sidebar-item.active {
+    background: rgba(201,168,76,0.12); color: var(--gold-light);
+    border-left-color: var(--gold);
+  }
+  .sidebar-icon { font-size: 16px; width: 20px; text-align: center; flex-shrink: 0; }
+  .sidebar-bottom {
+    margin-top: auto; padding: 1rem 1.25rem;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .sidebar-user {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .sidebar-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--gold-dark); display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; color: var(--gold-light); flex-shrink: 0;
+  }
+  .sidebar-user-name { font-size: 12px; color: rgba(255,255,255,0.7); font-weight: 500; }
+  .sidebar-user-role { font-size: 11px; color: rgba(255,255,255,0.35); }
+  .sidebar-logout {
+    margin-top: 0.75rem; font-size: 12px; color: rgba(255,255,255,0.3);
+    cursor: pointer; padding: 6px 0;
+    transition: color 0.2s;
+  }
+  .sidebar-logout:hover { color: var(--danger); }
+
+  /* Main content */
+  .dash-main {
+    flex: 1; overflow-y: auto; padding: 2rem;
+    min-width: 0;
+  }
+  .dash-header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;
+  }
+  .dash-welcome { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  .dash-title { font-family: 'Playfair Display', serif; font-size: 1.7rem; font-weight: 700; }
+  .dash-date { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .dash-actions { display: flex; gap: 0.75rem; }
+
+  /* KPI strip */
+  .kpi-strip {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 1rem; margin-bottom: 2rem;
+  }
+  .kpi-card {
+    background: white; border: 1px solid var(--fog-mid);
+    border-radius: var(--radius-lg); padding: 1.25rem 1.5rem;
+  }
+  .kpi-label { font-size: 11px; color: var(--muted); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 6px; }
+  .kpi-value { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; }
+  .kpi-delta { font-size: 12px; margin-top: 4px; }
+  .kpi-delta.pos { color: #2E7D32; }
+  .kpi-delta.neg { color: var(--danger); }
+
+  /* Agent cards grid */
+  .agent-cards-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem; margin-bottom: 2rem;
+  }
+  .agent-dash-card {
+    background: white; border: 1px solid var(--fog-mid);
+    border-radius: var(--radius-lg); padding: 1.5rem;
+    display: flex; flex-direction: column; gap: 0;
+    cursor: pointer; transition: box-shadow 0.2s, transform 0.15s;
+  }
+  .agent-dash-card:hover { box-shadow: 0 6px 24px rgba(0,0,0,0.08); transform: translateY(-2px); }
+  .agent-card-header { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 0.9rem; }
+  .agent-card-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+  }
+  .agent-card-icon.portfolio { background: #FFF3CD; }
+  .agent-card-icon.research  { background: #E3F2FD; }
+  .agent-card-icon.risk      { background: #FCE4EC; }
+  .agent-card-icon.comms     { background: #E8F5E9; }
+  .agent-card-icon.compliance{ background: #F3E5F5; }
+  .agent-card-name { font-size: 11px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+  .agent-card-title { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 700; }
+  .agent-card-tagline { font-size: 12px; color: var(--gold-dark); font-style: italic; margin-bottom: 0.75rem; }
+  .agent-card-desc { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 1rem; }
+  .agent-card-fns { list-style: none; display: flex; flex-direction: column; gap: 5px; margin-bottom: 1.1rem; }
+  .agent-card-fns li {
+    font-size: 12px; color: var(--ink-soft);
+    padding-left: 16px; position: relative;
+  }
+  .agent-card-fns li::before {
+    content: ''; position: absolute; left: 0; top: 6px;
+    width: 5px; height: 5px; border-radius: 50%; background: var(--gold);
+  }
+  .agent-card-footer {
+    margin-top: auto; display: flex; align-items: center; justify-content: space-between;
+    padding-top: 0.9rem; border-top: 1px solid var(--fog-mid);
+  }
+  .agent-status {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 500;
+  }
+  .status-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+  }
+  .status-dot.running { background: #4CAF50; box-shadow: 0 0 0 2px rgba(76,175,80,0.25); }
+  .status-dot.idle    { background: var(--muted); }
+  .status-dot.alert   { background: var(--danger); box-shadow: 0 0 0 2px rgba(201,69,69,0.2); }
+  .agent-launch-btn {
+    font-size: 12px; font-weight: 500; color: var(--gold-dark);
+    background: var(--fog-mid); border: none; padding: 5px 14px;
+    border-radius: 100px; cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .agent-launch-btn:hover { background: var(--gold); color: var(--ink); }
+
+  /* RAG workflow box inside comms card */
+  .rag-workflow {
+    background: var(--fog); border: 1px solid var(--fog-mid);
+    border-radius: var(--radius); padding: 0.85rem 1rem;
+    margin-bottom: 1rem;
+  }
+  .rag-workflow-title {
+    font-size: 11px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 0.6rem;
+  }
+  .rag-steps { display: flex; flex-direction: column; gap: 4px; }
+  .rag-step {
+    display: flex; align-items: flex-start; gap: 8px;
+    font-size: 11px; color: var(--ink-soft);
+  }
+  .rag-step-num {
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--accent-light); color: var(--accent);
+    font-size: 9px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+
+  /* Activity feed */
+  .dash-bottom { display: grid; grid-template-columns: 1fr 320px; gap: 1.25rem; }
+  .activity-feed {
+    background: white; border: 1px solid var(--fog-mid);
+    border-radius: var(--radius-lg); padding: 1.5rem;
+  }
+  .feed-title { font-size: 14px; font-weight: 500; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; }
+  .feed-title span { font-size: 11px; color: var(--muted); font-weight: 400; cursor: pointer; }
+  .feed-title span:hover { color: var(--gold-dark); }
+  .feed-item {
+    display: flex; gap: 12px; padding: 0.85rem 0;
+    border-bottom: 1px solid var(--fog-mid);
+  }
+  .feed-item:last-child { border-bottom: none; }
+  .feed-icon-wrap {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; flex-shrink: 0;
+  }
+  .feed-icon-wrap.portfolio { background: #FFF3CD; }
+  .feed-icon-wrap.research  { background: #E3F2FD; }
+  .feed-icon-wrap.risk      { background: #FCE4EC; }
+  .feed-icon-wrap.compliance{ background: #F3E5F5; }
+  .feed-icon-wrap.comms     { background: #E8F5E9; }
+  .feed-text { font-size: 13px; color: var(--ink); line-height: 1.5; }
+  .feed-time { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* Quick stats panel */
+  .quick-panel {
+    background: white; border: 1px solid var(--fog-mid);
+    border-radius: var(--radius-lg); padding: 1.5rem;
+  }
+  .quick-panel-title { font-size: 14px; font-weight: 500; margin-bottom: 1rem; }
+  .quick-stat-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0.65rem 0; border-bottom: 1px solid var(--fog-mid);
+    font-size: 13px;
+  }
+  .quick-stat-row:last-child { border-bottom: none; }
+  .quick-stat-label { color: var(--muted); }
+  .quick-stat-val { font-weight: 500; }
+  .quick-stat-val.good { color: #2E7D32; }
+  .quick-stat-val.warn { color: #E65100; }
+
+  @media (max-width: 900px) {
+    .dash-sidebar { display: none; }
+    .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    .agent-cards-grid { grid-template-columns: 1fr; }
+    .dash-bottom { grid-template-columns: 1fr; }
+  }
+
+  /* ============================================================
+     AGENT WORKSPACE SYSTEM
+  ============================================================ */
+  .aw-header {
+    margin-bottom: 1.5rem;
+  }
+  .aw-back {
+    font-size: 12px; color: var(--muted); cursor: pointer;
+    margin-bottom: 1rem; display: inline-block;
+    transition: color 0.15s;
+  }
+  .aw-back:hover { color: var(--gold-dark); }
+  .aw-title-block {
+    display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+  }
+  .aw-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+  .aw-icon.portfolio { background: #FFF3CD; }
+  .aw-icon.research  { background: #E3F2FD; }
+  .aw-icon.risk      { background: #FCE4EC; }
+  .aw-icon.comms     { background: #E8F5E9; }
+  .aw-icon.compliance{ background: #F3E5F5; }
+  .aw-agent-label { font-size: 11px; color: var(--muted); letter-spacing: 0.5px; margin-bottom: 2px; }
+  .aw-name { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; }
+  .aw-badge {
+    padding: 4px 12px; border-radius: 100px; font-size: 12px; font-weight: 500;
+    margin-left: auto;
+  }
+  .aw-badge.running { background: #E8F5E9; color: #2E7D32; }
+  .aw-badge.alert   { background: #FFEBEE; color: var(--danger); }
+
+  /* Metrics strip */
+  .aw-metrics {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 1rem; margin-bottom: 1.5rem;
+  }
+  .aw-metric {
+    background: white; border: 1px solid var(--fog-mid);
+    border-radius: var(--radius-lg); padding: 1rem 1.25rem;
+  }
+  .aw-mval { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700; }
+  .aw-mval.neg { color: var(--danger); }
+  .aw-mlabel { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* Body 2-col grid */
+  .aw-body { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  .aw-col { display: flex; flex-direction: column; gap: 1.25rem; }
+
+  /* Cards */
+  .aw-card {
+    background: white; border: 1px solid var(--fog-mid);
+    border-radius: var(--radius-lg); padding: 1.25rem;
+  }
+  .aw-card-title { font-size: 13px; font-weight: 600; margin-bottom: 0.75rem; }
+  .aw-card-sub { font-size: 12px; color: var(--muted); margin-bottom: 0.75rem; margin-top: -0.4rem; }
+
+  /* Form fields */
+  .aw-field { margin-bottom: 0.85rem; }
+  .aw-field label { display: block; font-size: 11px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
+  .aw-field select, .aw-textarea {
+    width: 100%; padding: 8px 10px; border-radius: var(--radius);
+    border: 1.5px solid var(--fog-mid); font-size: 13px;
+    font-family: 'DM Sans', sans-serif; background: var(--fog); outline: none;
+    transition: border-color 0.2s;
+  }
+  .aw-field select:focus, .aw-textarea:focus { border-color: var(--gold); background: white; }
+  .aw-textarea { resize: vertical; }
+  .aw-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .aw-slider-row { display: flex; align-items: center; gap: 10px; }
+  .aw-slider-row input[type=range] { flex: 1; accent-color: var(--gold); }
+  .aw-slider-val { font-size: 13px; font-weight: 600; color: var(--ink); min-width: 36px; text-align: right; }
+
+  /* Allocation sliders */
+  .aw-alloc-row { display: flex; align-items: center; gap: 10px; margin-bottom: 0.6rem; }
+  .aw-alloc-label { font-size: 12px; color: var(--muted); min-width: 40px; }
+  .aw-alloc { flex: 1; accent-color: var(--gold); }
+  .aw-alloc-num { font-size: 12px; font-weight: 600; min-width: 32px; text-align: right; }
+
+  /* Run button */
+  .aw-btn-run {
+    width: 100%; padding: 10px; background: var(--ink); color: white;
+    border: none; border-radius: var(--radius); font-size: 13px; font-weight: 500;
+    cursor: pointer; font-family: 'DM Sans', sans-serif;
+    transition: background 0.2s; margin-top: 0.5rem;
+  }
+  .aw-btn-run:hover { background: var(--ink-soft); }
+
+  /* Heatmap bar */
+  .aw-heatmap { display: flex; flex-direction: column; gap: 6px; }
+  .hm-cell {
+    display: flex; align-items: center; justify-content: space-between;
+    background: color-mix(in srgb, var(--bg) 20%, white);
+    border: 1px solid color-mix(in srgb, var(--bg) 40%, white);
+    border-radius: var(--radius); padding: 8px 12px;
+    position: relative; overflow: hidden;
+  }
+  .hm-cell::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+    width: var(--w); background: color-mix(in srgb, var(--bg) 30%, white);
+  }
+  .hm-cell span, .hm-cell strong { position: relative; font-size: 13px; }
+  .hm-cell strong { color: var(--bg); }
+
+  /* Recommendation box */
+  .aw-reco-box { background: var(--fog); border-radius: var(--radius); padding: 1rem; }
+  .aw-reco-status { font-size: 13px; color: var(--muted); text-align: center; padding: 0.5rem; }
+  .aw-reco-row { display: flex; justify-content: space-between; font-size: 13px; padding: 0.4rem 0; border-bottom: 1px solid var(--fog-mid); }
+  .aw-reco-row:last-of-type { border: none; }
+  .aw-reco-action { font-size: 13px; font-weight: 500; margin-top: 0.75rem; margin-bottom: 0.75rem; }
+  .aw-action-btns { display: flex; gap: 0.75rem; }
+  .aw-btn-approve { flex: 1; padding: 8px; background: #2E7D32; color: white; border: none; border-radius: var(--radius); font-size: 13px; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+  .aw-btn-reject { flex: 1; padding: 8px; background: var(--fog-mid); color: var(--ink); border: none; border-radius: var(--radius); font-size: 13px; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+  .pos { color: #2E7D32; }
+  .neg { color: var(--danger); }
+
+  /* Live prices */
+  .aw-live-prices { display: flex; flex-direction: column; gap: 4px; }
+  .aw-price-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--fog-mid); font-size: 13px; }
+  .aw-price-row:last-child { border: none; }
+  .aw-sym { flex: 1; color: var(--muted); }
+  .aw-price { font-weight: 500; }
+  .aw-chg { font-size: 12px; min-width: 42px; text-align: right; }
+  .aw-feed-status { font-size: 11px; color: #2E7D32; margin-top: 0.5rem; }
+
+  /* Checkbox group */
+  .aw-checkbox-group { display: flex; flex-direction: column; gap: 6px; }
+  .aw-check { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+  .aw-check input { accent-color: var(--gold); }
+
+  /* Sector bars */
+  .aw-sector-list { display: flex; flex-direction: column; gap: 8px; }
+  .aw-sector-row { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+  .aw-sector-row span:first-child { min-width: 60px; color: var(--muted); }
+  .aw-sent-bar { flex: 1; height: 6px; background: var(--fog-mid); border-radius: 3px; overflow: hidden; }
+  .aw-sent-bar div { height: 100%; border-radius: 3px; transition: width 0.5s; }
+  .aw-sector-row span:last-child { min-width: 50px; font-weight: 500; text-align: right; }
+
+  /* Research briefs */
+  .aw-brief-list { display: flex; flex-direction: column; gap: 0; }
+  .aw-brief-item { display: flex; gap: 10px; padding: 0.75rem 0; border-bottom: 1px solid var(--fog-mid); align-items: flex-start; }
+  .aw-brief-item:last-child { border: none; }
+  .aw-brief-tag {
+    font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px;
+    white-space: nowrap; margin-top: 2px; flex-shrink: 0;
+  }
+  .aw-brief-tag.m\&a { background: #E3F2FD; color: #1565C0; }
+  .aw-brief-tag.policy { background: #F3E5F5; color: #6A1B9A; }
+  .aw-brief-tag.earnings { background: #E8F5E9; color: #2E7D32; }
+  .aw-brief-tag.macro { background: #FFF8E1; color: #E65100; }
+  .aw-brief-tag.neg-flag { background: #FFEBEE; color: var(--danger); }
+  .aw-brief-headline { font-size: 13px; color: var(--ink); line-height: 1.5; margin-bottom: 3px; }
+  .aw-brief-meta { font-size: 11px; color: var(--muted); }
+
+  /* Risk bars */
+  .aw-risk-metric-list { display: flex; flex-direction: column; gap: 10px; }
+  .aw-risk-row { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+  .aw-risk-row span { min-width: 130px; color: var(--muted); }
+  .aw-risk-bar-wrap { flex: 1; height: 6px; background: var(--fog-mid); border-radius: 3px; overflow: hidden; }
+  .aw-risk-bar { height: 100%; border-radius: 3px; }
+  .aw-risk-row strong { min-width: 50px; text-align: right; font-size: 12px; }
+
+  /* Risk heatmap grid */
+  .aw-heatmap-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 0.75rem;
+  }
+  .aw-hm-cell {
+    border-radius: var(--radius); padding: 0.7rem 0.5rem; text-align: center;
+    font-size: 11px; font-weight: 500; line-height: 1.4;
+  }
+  .aw-hm-cell.high { background: #FFCDD2; color: #B71C1C; }
+  .aw-hm-cell.med  { background: #FFE0B2; color: #E65100; }
+  .aw-hm-cell.low  { background: #E8F5E9; color: #2E7D32; }
+  .aw-hm-legend { display: flex; gap: 1rem; font-size: 11px; }
+  .aw-hm-leg { display: flex; align-items: center; gap: 4px; }
+  .aw-hm-leg.high { color: #B71C1C; }
+  .aw-hm-leg.med  { color: #E65100; }
+  .aw-hm-leg.low  { color: #2E7D32; }
+
+  /* Alert items */
+  .aw-alert-item { display: flex; gap: 12px; padding: 0.85rem 0; border-bottom: 1px solid var(--fog-mid); }
+  .aw-alert-item:last-child { border: none; }
+  .aw-alert-badge {
+    font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 4px;
+    white-space: nowrap; height: fit-content; flex-shrink: 0;
+  }
+  .aw-alert-badge.high { background: #FFCDD2; color: #B71C1C; }
+  .aw-alert-badge.med  { background: #FFE0B2; color: #E65100; }
+  .aw-alert-badge.low  { background: #FFF9C4; color: #F57F17; }
+  .aw-alert-msg { font-size: 13px; color: var(--ink); line-height: 1.5; margin-bottom: 6px; }
+  .aw-alert-actions { display: flex; gap: 6px; }
+  .aw-btn-sm {
+    padding: 4px 12px; font-size: 11px; font-weight: 500; border: 1px solid var(--fog-mid);
+    border-radius: 100px; background: var(--fog); cursor: pointer; color: var(--ink);
+    font-family: 'DM Sans', sans-serif; transition: all 0.15s;
+  }
+  .aw-btn-sm:hover { background: var(--ink); color: white; border-color: var(--ink); }
+  .aw-btn-sm.approve { background: #E8F5E9; color: #2E7D32; border-color: #C8E6C9; }
+  .aw-btn-sm.approve:hover { background: #2E7D32; color: white; }
+
+  /* Stress test */
+  .aw-stress-result { margin-top: 0.75rem; background: #FFF5F5; border: 1px solid #FFCDD2; border-radius: var(--radius); padding: 0.85rem; }
+  .aw-stress-row { display: flex; justify-content: space-between; font-size: 13px; padding: 0.3rem 0; }
+  .aw-stress-action { font-size: 12px; color: var(--danger); font-weight: 500; margin-top: 0.5rem; }
+
+  /* Report generator */
+  .aw-toggle-btns { display: flex; gap: 0; }
+  .aw-toggle {
+    padding: 6px 14px; font-size: 12px; border: 1px solid var(--fog-mid);
+    background: var(--fog); cursor: pointer; color: var(--muted);
+    font-family: 'DM Sans', sans-serif; transition: all 0.15s;
+  }
+  .aw-toggle:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+  .aw-toggle:last-child  { border-radius: 0 var(--radius) var(--radius) 0; }
+  .aw-toggle.active { background: var(--ink); color: white; border-color: var(--ink); }
+  .aw-report-preview { margin-top: 0.85rem; background: var(--fog); border: 1px solid var(--fog-mid); border-radius: var(--radius); padding: 1rem; }
+  .aw-rp-header { font-size: 12px; color: #2E7D32; font-weight: 500; margin-bottom: 0.75rem; }
+  .aw-rp-body { font-size: 13px; color: var(--ink-soft); line-height: 1.7; margin-bottom: 0.85rem; }
+  .aw-rp-actions { display: flex; gap: 0.6rem; }
+
+  /* Upload zone */
+  .aw-upload-zone {
+    border: 2px dashed var(--fog-mid); border-radius: var(--radius);
+    padding: 1.5rem; text-align: center; cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    margin-bottom: 0.75rem;
+  }
+  .aw-upload-zone:hover { border-color: var(--gold); background: #FFFBEE; }
+  .aw-upload-icon { font-size: 1.5rem; margin-bottom: 0.4rem; }
+  .aw-upload-text { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .aw-uploaded-files { display: flex; flex-direction: column; gap: 5px; }
+  .aw-file-item { display: flex; align-items: center; justify-content: space-between; font-size: 12px; padding: 6px 10px; background: var(--fog); border-radius: var(--radius); }
+  .aw-file-badge { font-size: 10px; font-weight: 500; padding: 2px 8px; border-radius: 100px; }
+  .aw-file-badge.indexed { background: #E8F5E9; color: #2E7D32; }
+
+  /* RAG Chat */
+  .aw-chat-window { flex: 1; min-height: 200px; max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 0.5rem 0; margin-bottom: 0.75rem; }
+  .aw-chat-msg { display: flex; }
+  .aw-chat-msg.user { justify-content: flex-end; }
+  .aw-chat-bubble { max-width: 85%; padding: 8px 12px; border-radius: 12px; font-size: 13px; line-height: 1.5; }
+  .aw-chat-msg.agent .aw-chat-bubble { background: var(--fog); color: var(--ink); border-radius: 4px 12px 12px 12px; }
+  .aw-chat-msg.user .aw-chat-bubble  { background: var(--ink); color: white; border-radius: 12px 4px 12px 12px; }
+  .aw-chat-input-row { display: flex; gap: 0; }
+  .aw-chat-input { flex: 1; padding: 10px 14px; border: 1.5px solid var(--fog-mid); border-right: none; border-radius: var(--radius) 0 0 var(--radius); font-size: 13px; font-family: 'DM Sans', sans-serif; outline: none; }
+  .aw-chat-input:focus { border-color: var(--gold); }
+  .aw-chat-send { padding: 10px 16px; background: var(--ink); color: white; border: none; border-radius: 0 var(--radius) var(--radius) 0; cursor: pointer; font-size: 16px; transition: background 0.2s; }
+  .aw-chat-send:hover { background: var(--ink-soft); }
+
+  /* Compliance */
+  .aw-compliance-result { margin-top: 0.85rem; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--fog-mid); }
+  .aw-cr-header { padding: 0.75rem 1rem; font-size: 13px; font-weight: 600; }
+  .aw-cr-header.ok   { background: #E8F5E9; color: #2E7D32; }
+  .aw-cr-header.fail { background: #FFEBEE; color: var(--danger); }
+  .aw-cr-details { padding: 0.75rem 1rem; font-size: 13px; background: white; }
+  .aw-cr-footer { padding: 0.5rem 1rem; font-size: 11px; color: var(--muted); background: var(--fog); }
+  .aw-checklist { display: flex; flex-direction: column; gap: 6px; }
+  .aw-check-row { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 5px 0; border-bottom: 1px solid var(--fog-mid); }
+  .aw-check-row:last-child { border: none; }
+  .aw-check-row.pass .aw-cr-icon { color: #2E7D32; font-weight: 700; }
+  .aw-check-row.warn .aw-cr-icon { color: #E65100; font-weight: 700; }
+  .aw-check-row.pass { color: var(--ink); }
+  .aw-check-row.warn { color: #E65100; }
+
+  /* Audit trail */
+  .aw-audit-list { display: flex; flex-direction: column; gap: 0; }
+  .aw-audit-row { display: flex; align-items: flex-start; gap: 10px; padding: 0.7rem 0; border-bottom: 1px solid var(--fog-mid); font-size: 12px; }
+  .aw-audit-row:last-child { border: none; }
+  .aw-audit-time { min-width: 56px; color: var(--muted); }
+  .aw-audit-agent { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px; white-space: nowrap; height: fit-content; flex-shrink: 0; }
+  .aw-audit-agent.comms     { background: #E8F5E9; color: #2E7D32; }
+  .aw-audit-agent.portfolio { background: #FFF3CD; color: #8B6B2A; }
+  .aw-audit-agent.risk      { background: #FFEBEE; color: var(--danger); }
+  .aw-audit-agent.research  { background: #E3F2FD; color: #1565C0; }
+  .aw-audit-msg { color: var(--ink-soft); line-height: 1.5; }
+
+  @media (max-width: 900px) {
+    .aw-body { grid-template-columns: 1fr; }
+    .aw-metrics { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* ============================================================
+     DASH VIEW SYSTEM
+  ============================================================ */
+  .dash-view { animation: fadeIn 0.18s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Overview agent strip */
+  .overview-agent-strip {
+    display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 1.5rem;
+  }
+  .ov-agent-tile {
+    background: white; border: 1px solid var(--fog-mid);
+    border-radius: var(--radius-lg); padding: 1rem 1.25rem;
+    display: flex; align-items: center; gap: 1rem;
+    cursor: pointer; transition: box-shadow 0.15s, border-color 0.15s;
+  }
+  .ov-agent-tile:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.07); border-color: var(--gold); }
+  .ov-tile-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .ov-tile-icon.portfolio { background: #FFF3CD; }
+  .ov-tile-icon.research  { background: #E3F2FD; }
+  .ov-tile-icon.risk      { background: #FCE4EC; }
+  .ov-tile-icon.comms     { background: #E8F5E9; }
+  .ov-tile-icon.compliance{ background: #F3E5F5; }
+  .ov-tile-name { font-size: 14px; font-weight: 500; flex: 1; }
+  .ov-tile-status { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .ov-tile-arrow { font-size: 16px; color: var(--muted); transition: color 0.15s; }
+  .ov-agent-tile:hover .ov-tile-arrow { color: var(--gold-dark); }
+
+  /* Agent detail page */
+  .agent-detail-page { max-width: 760px; }
+  .adp-back {
+    font-size: 13px; color: var(--muted); cursor: pointer;
+    margin-bottom: 1.5rem; display: inline-flex; align-items: center; gap: 4px;
+    transition: color 0.15s;
+  }
+  .adp-back:hover { color: var(--gold-dark); }
+  .adp-hero {
+    border-radius: var(--radius-lg); padding: 1.75rem;
+    display: flex; align-items: flex-start; gap: 1.25rem;
+    margin-bottom: 0;
+    border-bottom: none;
+  }
+  .adp-hero.portfolio { background: #FFFBEE; border: 1px solid #F0D98A; }
+  .adp-hero.research  { background: #EFF7FF; border: 1px solid #BBDEFB; }
+  .adp-hero.risk      { background: #FFF5F5; border: 1px solid #FFCDD2; }
+  .adp-hero.comms     { background: #F1FBF4; border: 1px solid #C8E6C9; }
+  .adp-hero.compliance{ background: #FAF4FF; border: 1px solid #E1BEE7; }
+  .adp-hero-icon {
+    font-size: 2.4rem; width: 60px; height: 60px;
+    display: flex; align-items: center; justify-content: center;
+    background: white; border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08); flex-shrink: 0;
+  }
+  .adp-agent-num { font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 3px; }
+  .adp-title { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700; margin-bottom: 4px; }
+  .adp-tagline { font-size: 13px; color: var(--gold-dark); font-style: italic; margin-bottom: 8px; }
+  .adp-status-row { display: flex; align-items: center; gap: 7px; }
+
+  .adp-body {
+    background: white; border: 1px solid var(--fog-mid);
+    border-top: none; border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    padding: 1.75rem;
+  }
+  .adp-desc { font-size: 14px; color: var(--ink-soft); line-height: 1.75; margin-bottom: 1.5rem; }
+  .adp-section-label {
+    font-size: 11px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--gold-dark); margin-bottom: 0.75rem; margin-top: 1.5rem;
+  }
+  .adp-fn-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-bottom: 0.5rem; }
+  .adp-fn-list li {
+    font-size: 14px; color: var(--ink-soft); line-height: 1.6;
+    padding-left: 22px; position: relative;
+  }
+  .adp-fn-list li::before {
+    content: ''; position: absolute; left: 0; top: 8px;
+    width: 7px; height: 7px; border-radius: 50%; background: var(--gold);
+  }
+
+  /* RAG flow */
+  .adp-rag-flow { display: flex; flex-direction: column; gap: 0; margin-bottom: 0.5rem; }
+  .adp-rag-step {
+    display: flex; align-items: flex-start; gap: 1rem;
+    background: var(--fog); border: 1px solid var(--fog-mid);
+    border-radius: var(--radius); padding: 0.85rem 1rem;
+  }
+  .adp-rag-num {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--accent); color: white;
+    font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .adp-rag-text { font-size: 13px; color: var(--ink-soft); line-height: 1.6; }
+  .adp-rag-arrow { text-align: center; color: var(--muted); font-size: 18px; line-height: 1.2; margin: 2px 0; }
+
+  /* Alert box */
+  .adp-alert-box {
+    background: #FFF5F5; border: 1px solid #FFCDD2;
+    border-radius: var(--radius-lg); padding: 1.25rem; margin: 1.25rem 0;
+  }
+  .adp-alert-title { font-size: 13px; font-weight: 600; color: var(--danger); margin-bottom: 0.75rem; }
+  .adp-alert-item { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: var(--ink-soft); margin-bottom: 0.6rem; line-height: 1.5; }
+  .adp-alert-item:last-child { margin-bottom: 0; }
+  .adp-alert-badge {
+    font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px; flex-shrink: 0; margin-top: 2px;
+  }
+  .adp-alert-badge.high { background: #FFCDD2; color: #B71C1C; }
+  .adp-alert-badge.med  { background: #FFE0B2; color: #E65100; }
+  .adp-alert-badge.low  { background: #FFF9C4; color: #F57F17; }
+
+  /* Metrics row */
+  .adp-metrics-row {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1.5rem;
+  }
+  .adp-metric-card {
+    background: var(--fog); border: 1px solid var(--fog-mid);
+    border-radius: var(--radius); padding: 1rem; text-align: center;
+  }
+  .adp-metric-val { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700; color: var(--ink); }
+  .adp-metric-label { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+  /* Placeholder */
+  .adp-placeholder {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 50vh; text-align: center; gap: 0.75rem;
+  }
+  .adp-placeholder h3 { font-size: 1.4rem; }
+  .adp-placeholder p { font-size: 14px; color: var(--muted); max-width: 380px; margin-bottom: 0.5rem; }
+</style>
+</head>
+<body>
+
+<!-- NAVIGATION -->
+<nav>
+  <div class="nav-logo" onclick="navigate('home')">Chana<span>kya</span></div>
+  <div class="nav-links">
+    <a onclick="navigate('home')" id="nav-home" class="active">Home</a>
+    <a onclick="navigate('features')" id="nav-features">Features</a>
+    <a onclick="navigate('integrations')" id="nav-integrations">Integrations</a>
+    <a onclick="navigate('faq')" id="nav-faq">FAQ</a>
+    <a onclick="navigate('pricing')" id="nav-pricing">Pricing</a>
+    <a onclick="navigate('login')" id="nav-login">Log in</a>
+  </div>
+  <button class="nav-cta" onclick="navigate('signup')">Get Started Free</button>
+</nav>
+
+<!-- ============================================================
+     HOME PAGE
+============================================================ -->
+<div id="page-home" class="page active">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-grid">
+      <div>
+        <p class="hero-eyebrow">For Mid-Tier AMCs &amp; Fund Houses</p>
+        <h1>AI Agents for<br><em>AMC Automation</em></h1>
+        <p class="hero-sub">Portfolio optimization, deep research, risk monitoring &amp; compliance — powered by five specialized AI agents working in concert.</p>
+        <div class="hero-btns">
+          <button class="btn-primary" onclick="navigate('signup')">Get Started Free →</button>
+          <button class="btn-outline" onclick="navigate('features')">▶ Watch Demo</button>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-dash-top">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="mini-chart">
+          <p style="font-size:11px;color:rgba(255,255,255,0.35);margin-bottom:6px;letter-spacing:1px;">PORTFOLIO PERFORMANCE</p>
+          <div class="chart-bars">
+            <div class="bar" style="height:35%"></div>
+            <div class="bar" style="height:48%"></div>
+            <div class="bar" style="height:42%"></div>
+            <div class="bar" style="height:60%"></div>
+            <div class="bar hi" style="height:55%"></div>
+            <div class="bar" style="height:72%"></div>
+            <div class="bar hi" style="height:68%"></div>
+            <div class="bar" style="height:80%"></div>
+            <div class="bar hi" style="height:90%"></div>
+            <div class="bar hi" style="height:100%"></div>
+          </div>
+        </div>
+        <div class="agent-pills">
+          <span class="agent-pill active">● Research Agent</span>
+          <span class="agent-pill">Portfolio Agent</span>
+          <span class="agent-pill active">● Risk Monitor</span>
+          <span class="agent-pill">Compliance</span>
+          <span class="agent-pill">Reporting</span>
+        </div>
+        <div class="ticker-row">
+          <div class="ticker-item">
+            <span class="sym">NIFTY50</span>
+            <span class="val">22,430</span>
+            <span class="chg">+1.2%</span>
+          </div>
+          <div class="ticker-item">
+            <span class="sym">HDFC</span>
+            <span class="val">1,682</span>
+            <span class="chg neg">-0.4%</span>
+          </div>
+          <div class="ticker-item">
+            <span class="sym">RELIANCE</span>
+            <span class="val">2,910</span>
+            <span class="chg">+0.8%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <div class="stats-bar">
+    <div class="stats-inner">
+      <div class="stat-item">
+        <span class="stat-num">40+</span>
+        <div class="stat-label">AMCs on platform</div>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">₹8,000Cr</span>
+        <div class="stat-label">AUM monitored daily</div>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">5</span>
+        <div class="stat-label">Specialized AI agents</div>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">99.9%</span>
+        <div class="stat-label">SEBI compliance rate</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Problem / Solution -->
+  <section class="section">
+    <p class="eyebrow">The Problem</p>
+    <h2>Manual AMC Operations Are<br>Bleeding Efficiency</h2>
+    <div class="gold-line"></div>
+    <div class="prob-grid">
+      <div class="prob-card">
+        <div class="icon">⏱</div>
+        <h4>Slow Research Cycles</h4>
+        <p>Analysts spend 4–6 hours manually aggregating market data before making any portfolio call.</p>
+      </div>
+      <div class="prob-card">
+        <div class="icon">⚠</div>
+        <h4>Compliance Gaps</h4>
+        <p>SEBI regulatory updates are missed due to fragmented monitoring, leading to costly penalties.</p>
+      </div>
+      <div class="prob-card">
+        <div class="icon">📉</div>
+        <h4>Reactive Risk Management</h4>
+        <p>Risk signals arrive too late. Portfolio drawdowns happen before human reviewers act.</p>
+      </div>
+      <div class="prob-card">
+        <div class="icon">🗂</div>
+        <h4>Fragmented Reporting</h4>
+        <p>Fund reports are assembled from 5+ disconnected spreadsheets, error-prone and time-consuming.</p>
+      </div>
+    </div>
+
+    <div style="margin-top: 4rem;">
+      <p class="eyebrow">The Solution</p>
+      <h2>Five AI Agents. One Unified Platform.</h2>
+      <div class="gold-line"></div>
+      <div class="sol-grid">
+        <div class="sol-card">
+          <div class="sol-icon">🔬</div>
+          <h4>Research Agent</h4>
+        </div>
+        <div class="sol-card">
+          <div class="sol-icon">📊</div>
+          <h4>Portfolio Agent</h4>
+        </div>
+        <div class="sol-card">
+          <div class="sol-icon">🛡</div>
+          <h4>Risk Agent</h4>
+        </div>
+        <div class="sol-card">
+          <div class="sol-icon">⚖</div>
+          <h4>Compliance Agent</h4>
+        </div>
+        <div class="sol-card">
+          <div class="sol-icon">📑</div>
+          <h4>Reporting Agent</h4>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="testimonials">
+    <div class="test-inner">
+      <p class="eyebrow" style="color:var(--gold)">What Fund Managers Say</p>
+      <h2 style="color:white">Trusted by Portfolio Teams<br>Across India</h2>
+      <div class="test-grid">
+        <div class="test-card">
+          <p class="quote">"Chanakya's Research Agent cuts our morning briefing prep from 3 hours to 15 minutes. Our analysts can finally focus on high-conviction calls."</p>
+          <div class="test-author">
+            <div class="test-avatar">AR</div>
+            <div>
+              <p class="test-name">Arjun Rao</p>
+              <p class="test-role">CIO, Pinnacle AMC</p>
+            </div>
+          </div>
+        </div>
+        <div class="test-card">
+          <p class="quote">"The compliance monitoring alone saved us from two potential SEBI notices last quarter. It's like having a dedicated compliance officer who never sleeps."</p>
+          <div class="test-author">
+            <div class="test-avatar">PM</div>
+            <div>
+              <p class="test-name">Priya Mehta</p>
+              <p class="test-role">Head of Risk, Vridhi Funds</p>
+            </div>
+          </div>
+        </div>
+        <div class="test-card">
+          <p class="quote">"Portfolio rebalancing suggestions are now data-driven and instant. Chanakya has fundamentally changed how we allocate across our mid-cap schemes."</p>
+          <div class="test-author">
+            <div class="test-avatar">SK</div>
+            <div>
+              <p class="test-name">Suresh Kumar</p>
+              <p class="test-role">Fund Manager, Dhruv Capital</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="test-logos">
+        <span class="test-logo">PINNACLE AMC</span>
+        <span class="test-logo">VRIDHI FUNDS</span>
+        <span class="test-logo">DHRUV CAPITAL</span>
+        <span class="test-logo">MERIDIAN MF</span>
+        <span class="test-logo">APEX WEALTH</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer CTA -->
+  <section class="footer-cta">
+    <h2>Join Mid-Tier AMCs Already Using Chanakya</h2>
+    <p>Get early access to the full platform. No credit card required.</p>
+    <div class="email-row">
+      <input type="email" placeholder="Your work email" id="footer-email">
+      <button class="btn-ink" onclick="handleFooterSignup()">Join Waitlist</button>
+    </div>
+  </section>
+
+  <div class="footer-bar">
+    <span class="footer-logo">Chanakya</span>
+    <div class="footer-links">
+      <a onclick="navigate('features')">Features</a>
+      <a onclick="navigate('pricing')">Pricing</a>
+      <a onclick="navigate('integrations')">Integrations</a>
+      <a onclick="navigate('faq')">FAQ</a>
+    </div>
+    <span>© 2025 Chanakya AI. All rights reserved.</span>
+  </div>
+
+</div>
+
+<!-- ============================================================
+     FEATURES PAGE
+============================================================ -->
+<div id="page-features" class="page">
+
+  <div class="features-hero">
+    <p class="eyebrow">Platform Capabilities</p>
+    <h1>Five Agents, Zero Compromise</h1>
+    <p>Each agent is purpose-built for a core AMC workflow. Together they form an orchestrated intelligence layer for your entire fund operation.</p>
+  </div>
+
+  <!-- Agent 1: Research -->
+  <div class="agent-section">
+    <div class="agent-info">
+      <p class="eyebrow">Agent 01</p>
+      <h2>Research Agent</h2>
+      <div class="gold-line"></div>
+      <p>NLP-powered synthesis of market signals, earnings calls, and regulatory filings — delivered as investment-ready briefs in real time.</p>
+      <ul class="feature-list">
+        <li>NLP-powered market insights from BSE, NSE, and news feeds</li>
+        <li>Automated earnings call transcription and sentiment scoring</li>
+        <li>Sector rotation signals with macro correlation analysis</li>
+        <li>Daily morning briefs auto-delivered to fund managers</li>
+        <li>Custom watchlists with AI-generated thesis updates</li>
+      </ul>
+    </div>
+    <div class="agent-visual">
+      <p class="av-label">Research Confidence Score</p>
+      <p class="av-metric">87.4</p>
+      <p class="av-sub">Avg. signal quality this week</p>
+      <div class="av-bars">
+        <div class="av-bar-row">
+          <span style="min-width:80px">Earnings</span>
+          <div class="av-bar-track"><div class="av-bar-fill" style="width:90%"></div></div>
+          <span>90%</span>
+        </div>
+        <div class="av-bar-row">
+          <span style="min-width:80px">Macro</span>
+          <div class="av-bar-track"><div class="av-bar-fill lo" style="width:75%"></div></div>
+          <span>75%</span>
+        </div>
+        <div class="av-bar-row">
+          <span style="min-width:80px">Sentiment</span>
+          <div class="av-bar-track"><div class="av-bar-fill" style="width:83%"></div></div>
+          <span>83%</span>
+        </div>
+        <div class="av-bar-row">
+          <span style="min-width:80px">Filings</span>
+          <div class="av-bar-track"><div class="av-bar-fill med" style="width:60%"></div></div>
+          <span>60%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Agent 2: Portfolio -->
+  <div class="agent-section reverse">
+    <div class="agent-info">
+      <p class="eyebrow">Agent 02</p>
+      <h2>Portfolio Agent</h2>
+      <div class="gold-line"></div>
+      <p>Reinforcement learning-driven optimization that recommends rebalancing actions, stress-tests allocations, and tracks alpha generation continuously.</p>
+      <ul class="feature-list">
+        <li>PPO-based portfolio rebalancing recommendations</li>
+        <li>Multi-factor alpha attribution across scheme holdings</li>
+        <li>Concentration risk detection with auto-alerts</li>
+        <li>Benchmark comparison against NIFTY indices</li>
+        <li>Hypothetical scenario modeling for macro shocks</li>
+      </ul>
+    </div>
+    <div class="agent-visual">
+      <p class="av-label">Portfolio Optimization</p>
+      <p class="av-metric">+2.4%</p>
+      <p class="av-sub">Alpha generated vs benchmark (30d)</p>
+      <div class="av-bars">
+        <div class="av-bar-row">
+          <span style="min-width:80px">Large Cap</span>
+          <div class="av-bar-track"><div class="av-bar-fill" style="width:65%"></div></div>
+          <span>65%</span>
+        </div>
+        <div class="av-bar-row">
+          <span style="min-width:80px">Mid Cap</span>
+          <div class="av-bar-track"><div class="av-bar-fill lo" style="width:22%"></div></div>
+          <span>22%</span>
+        </div>
+        <div class="av-bar-row">
+          <span style="min-width:80px">Debt</span>
+          <div class="av-bar-track"><div class="av-bar-fill med" style="width:13%"></div></div>
+          <span>13%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Agent 3: Risk -->
+  <div class="agent-section">
+    <div class="agent-info">
+      <p class="eyebrow">Agent 03</p>
+      <h2>Risk Agent</h2>
+      <div class="gold-line"></div>
+      <p>Continuous VaR monitoring, drawdown alerts, and tail-risk hedging suggestions — before events materialize in your portfolio P&amp;L.</p>
+      <ul class="feature-list">
+        <li>Real-time VaR calculation across all schemes</li>
+        <li>Drawdown alert thresholds with escalation protocols</li>
+        <li>Correlation matrix updates across holding universe</li>
+        <li>Tail risk hedging strategy suggestions</li>
+        <li>Factor exposure heatmaps updated intraday</li>
+      </ul>
+    </div>
+    <div class="agent-visual">
+      <p class="av-label">Risk Dashboard</p>
+      <p class="av-metric" style="color:#F44336">VaR 2.1%</p>
+      <p class="av-sub">99% confidence, 1-day horizon</p>
+      <div class="av-bars">
+        <div class="av-bar-row">
+          <span style="min-width:80px">Market Risk</span>
+          <div class="av-bar-track"><div class="av-bar-fill" style="width:55%;background:#F44336;opacity:0.8"></div></div>
+          <span>Med</span>
+        </div>
+        <div class="av-bar-row">
+          <span style="min-width:80px">Liquidity</span>
+          <div class="av-bar-track"><div class="av-bar-fill lo" style="width:30%"></div></div>
+          <span>Low</span>
+        </div>
+        <div class="av-bar-row">
+          <span style="min-width:80px">Credit</span>
+          <div class="av-bar-track"><div class="av-bar-fill med" style="width:20%"></div></div>
+          <span>Low</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Workflow Diagram -->
+  <section class="workflow-section">
+    <div class="workflow-inner">
+      <p class="eyebrow">How It Works</p>
+      <h2>From Query to Insight in Seconds</h2>
+      <div class="gold-line" style="background:var(--gold)"></div>
+      <div class="workflow-flow">
+        <div class="flow-node">
+          <div class="fn-icon">💬</div>
+          <h4>User Query</h4>
+          <p>"Rebalance mid-cap exposure"</p>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node center">
+          <div class="fn-icon">🧠</div>
+          <h4>Orchestrator</h4>
+          <p>Routes to agents</p>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">
+          <div class="fn-icon">🔬</div>
+          <h4>Research</h4>
+          <p>Sector signals</p>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">
+          <div class="fn-icon">📊</div>
+          <h4>Portfolio</h4>
+          <p>Rebalance plan</p>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">
+          <div class="fn-icon">🛡</div>
+          <h4>Risk Check</h4>
+          <p>Validates limits</p>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">
+          <div class="fn-icon">📋</div>
+          <h4>Dashboard</h4>
+          <p>Actionable output</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Comparison Table -->
+  <section class="comparison-section">
+    <p class="eyebrow">Competitive Comparison</p>
+    <h2>Chanakya vs. Manual Tools</h2>
+    <div class="gold-line"></div>
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>Capability</th>
+          <th class="chanakya">Chanakya AI</th>
+          <th>Excel + Manual</th>
+          <th>Generic BI Tools</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Research turnaround time</td>
+          <td><span class="check">✓</span> &lt; 5 min</td>
+          <td>3–6 hours</td>
+          <td>1–2 hours</td>
+        </tr>
+        <tr>
+          <td>Real-time risk monitoring</td>
+          <td><span class="check">✓</span> Continuous</td>
+          <td><span class="cross">✗</span> End-of-day</td>
+          <td><span class="partial">~ Hourly snapshots</span></td>
+        </tr>
+        <tr>
+          <td>SEBI compliance tracking</td>
+          <td><span class="check">✓</span> Automated</td>
+          <td><span class="cross">✗</span> Manual checks</td>
+          <td><span class="cross">✗</span> Not available</td>
+        </tr>
+        <tr>
+          <td>Portfolio rebalancing AI</td>
+          <td><span class="check">✓</span> PPO-based</td>
+          <td><span class="cross">✗</span> Manual only</td>
+          <td><span class="partial">~ Basic rules</span></td>
+        </tr>
+        <tr>
+          <td>NLP market insights</td>
+          <td><span class="check">✓</span> Multi-source</td>
+          <td><span class="cross">✗</span> Not available</td>
+          <td><span class="cross">✗</span> Not available</td>
+        </tr>
+        <tr>
+          <td>Automated report generation</td>
+          <td><span class="check">✓</span> One-click</td>
+          <td>4–8 hours</td>
+          <td><span class="partial">~ Template-based</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="footer-bar">
+    <span class="footer-logo">Chanakya</span>
+    <div class="footer-links">
+      <a onclick="navigate('home')">Home</a>
+      <a onclick="navigate('pricing')">Pricing</a>
+    </div>
+    <span>© 2025 Chanakya AI.</span>
+  </div>
+</div>
+
+<!-- ============================================================
+     INTEGRATIONS PAGE
+============================================================ -->
+<div id="page-integrations" class="page">
+
+  <div class="integrations-hero">
+    <p class="eyebrow" style="color:var(--gold)">Ecosystem</p>
+    <h1>Plug Into Your Stack</h1>
+    <p>Chanakya connects natively with market data providers, databases, and communication platforms your team already uses.</p>
+  </div>
+
+  <div class="integration-logos">
+    <p class="eyebrow">Supported Integrations</p>
+    <h2>Your Data. Your Tools. Unified.</h2>
+    <div class="logo-grid">
+      <div class="logo-card">
+        <div class="logo-icon" style="background:#1C4532;color:#68D391">SB</div>
+        <div><h4>Supabase</h4><p>Portfolio data storage &amp; auth</p></div>
+      </div>
+      <div class="logo-card">
+        <div class="logo-icon" style="background:#EBF8FF;color:#2B6CB0">YF</div>
+        <div><h4>yfinance</h4><p>Live &amp; historical market feeds</p></div>
+      </div>
+      <div class="logo-card">
+        <div class="logo-icon" style="background:#F0FFF4;color:#276749">NS</div>
+        <div><h4>NSE / BSE APIs</h4><p>Exchange data &amp; order books</p></div>
+      </div>
+      <div class="logo-card">
+        <div class="logo-icon" style="background:#EBF4FF;color:#1A56DB">SB</div>
+        <div><h4>SEBI APIs</h4><p>Regulatory updates &amp; filings</p></div>
+      </div>
+      <div class="logo-card">
+        <div class="logo-icon" style="background:#FFF5F0;color:#C05621">SL</div>
+        <div><h4>Slack</h4><p>Alerts &amp; agent notifications</p></div>
+      </div>
+      <div class="logo-card">
+        <div class="logo-icon" style="background:#EBF8FF;color:#2C5282">EM</div>
+        <div><h4>Email / SMTP</h4><p>Scheduled report delivery</p></div>
+      </div>
+      <div class="logo-card">
+        <div class="logo-icon" style="background:#F7FAFC;color:#2D3748">NJ</div>
+        <div><h4>Node.js SDK</h4><p>Custom integration layer</p></div>
+      </div>
+      <div class="logo-card">
+        <div class="logo-icon" style="background:#FAF5FF;color:#553C9A">CRM</div>
+        <div><h4>CRM Sync</h4><p>Client AUM &amp; mandate data</p></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="how-it-works">
+    <div class="hiw-inner">
+      <p class="eyebrow">Integration Flow</p>
+      <h2>Three Steps to Go Live</h2>
+      <div class="gold-line"></div>
+      <div class="hiw-cards">
+        <div class="hiw-card">
+          <div class="hiw-num">1</div>
+          <h3>Connect Portfolio Data</h3>
+          <p>Link your existing holdings database via Supabase or our secure REST API. Import historical NAV and scheme data in under 10 minutes.</p>
+        </div>
+        <div class="hiw-card">
+          <div class="hiw-num">2</div>
+          <h3>Activate Live Market Feeds</h3>
+          <p>Connect NSE/BSE and yfinance streams. Chanakya agents begin real-time monitoring immediately — no configuration needed.</p>
+        </div>
+        <div class="hiw-card">
+          <div class="hiw-num">3</div>
+          <h3>Set Up CRM &amp; Alerts</h3>
+          <p>Sync client mandate data and configure Slack or email notifications. Agents now report to your team automatically.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="api-cta-section">
+    <p class="eyebrow">For Developers</p>
+    <h2>Build Custom Workflows with Our API</h2>
+    <p>Full REST and WebSocket APIs with comprehensive documentation. Sandbox environment available for all plans.</p>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+      <button class="btn-primary">View API Docs →</button>
+      <button class="btn-outline">Request Custom Integration</button>
+    </div>
+  </section>
+
+  <div class="footer-bar">
+    <span class="footer-logo">Chanakya</span>
+    <div class="footer-links">
+      <a onclick="navigate('home')">Home</a>
+      <a onclick="navigate('pricing')">Pricing</a>
+    </div>
+    <span>© 2025 Chanakya AI.</span>
+  </div>
+</div>
+
+<!-- ============================================================
+     FAQ PAGE
+============================================================ -->
+<div id="page-faq" class="page">
+
+  <div class="faq-hero">
+    <p class="eyebrow">Help Center</p>
+    <h1>Frequently Asked Questions</h1>
+    <p>Everything you need to know about Chanakya's AI agents, compliance, and data privacy.</p>
+    <div class="faq-search">
+      <input type="text" id="faq-search-input" placeholder="Search questions..." oninput="filterFaq(this.value)">
+      <button>Search</button>
+    </div>
+  </div>
+
+  <div class="faq-content">
+    <div class="faq-item" data-q="how does ppo reinforcement learning work portfolio">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <h4>How does the PPO (Proximal Policy Optimization) model work for portfolio management?</h4>
+        <div class="faq-icon">+</div>
+      </div>
+      <div class="faq-a">The Portfolio Agent uses PPO, a reinforcement learning algorithm, to learn optimal rebalancing policies from historical market data. It models the portfolio as an environment where each allocation decision is an action, and it learns to maximize risk-adjusted returns (Sharpe ratio) over time. The agent continuously updates its policy as new market data arrives, generating rebalancing suggestions that balance return potential against risk limits set by your fund mandate. <span class="faq-agent-tag">Portfolio Agent</span></div>
+    </div>
+
+    <div class="faq-item" data-q="sebi compliance monitoring regulatory">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <h4>How does Chanakya ensure SEBI compliance monitoring?</h4>
+        <div class="faq-icon">+</div>
+      </div>
+      <div class="faq-a">The Compliance Agent monitors SEBI circulars, AMFI guidelines, and RBI notifications in real time using automated RSS and API feeds. It cross-checks your current portfolio positions, scheme mandates, and investment limits against applicable regulations and flags any potential breaches before they occur. You receive proactive alerts rather than reactive audit findings. <span class="faq-agent-tag">Compliance Agent</span></div>
+    </div>
+
+    <div class="faq-item" data-q="data privacy security fund manager">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <h4>How is our portfolio and client data secured?</h4>
+        <div class="faq-icon">+</div>
+      </div>
+      <div class="faq-a">Chanakya uses AES-256 encryption at rest and TLS 1.3 in transit. Your data is stored in isolated Supabase tenants — no data is shared between AMC accounts. We are SOC 2 Type II compliant and undergo quarterly penetration testing. Data residency within India is available for Enterprise plans on request.</div>
+    </div>
+
+    <div class="faq-item" data-q="research agent market insights nlp">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <h4>What data sources does the Research Agent use for market insights?</h4>
+        <div class="faq-icon">+</div>
+      </div>
+      <div class="faq-a">The Research Agent aggregates data from BSE/NSE filings, company earnings call transcripts (via earnings APIs), financial news (Economic Times, Mint, Bloomberg India), SEBI disclosures, and macro indicators from RBI. NLP models extract sentiment, key themes, and investment signals from unstructured text, which are then ranked by relevance to your watchlist. <span class="faq-agent-tag">Research Agent</span></div>
+    </div>
+
+    <div class="faq-item" data-q="integration existing systems crm portfolio">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <h4>Can Chanakya integrate with our existing portfolio management system?</h4>
+        <div class="faq-icon">+</div>
+      </div>
+      <div class="faq-a">Yes. Chanakya offers REST APIs and pre-built connectors for common PMS platforms. Data can be synced via daily batch import (CSV/Excel) or real-time API push. Our onboarding team typically completes integration within 2–5 business days for standard setups. Custom integrations are available under Enterprise plans.</div>
+    </div>
+
+    <div class="faq-item" data-q="risk monitoring var drawdown alert">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <h4>How does the Risk Agent calculate and alert on VaR breaches?</h4>
+        <div class="faq-icon">+</div>
+      </div>
+      <div class="faq-a">The Risk Agent calculates Value-at-Risk using a parametric model with exponentially weighted covariance matrices, updated intraday with live price feeds. You can configure VaR thresholds per scheme or at the fund-of-funds level. Breaches trigger tiered alerts — informational (email), warning (Slack), and critical (SMS + dashboard flag) — based on severity. <span class="faq-agent-tag">Risk Agent</span></div>
+    </div>
+
+    <div class="faq-item" data-q="pricing plans free trial cost">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <h4>What does the free plan include and when should I upgrade?</h4>
+        <div class="faq-icon">+</div>
+      </div>
+      <div class="faq-a">The free plan includes access to the Research Agent (limited to 10 briefs/month) and basic portfolio dashboard with manual data upload. Upgrade to Pro when you need automated live market feeds, all 5 agents, SEBI compliance monitoring, and API access. Enterprise adds white-labeling, dedicated support, and custom data residency.</div>
+    </div>
+
+    <div class="faq-item" data-q="how many schemes portfolios supported">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <h4>How many schemes or portfolios can Chanakya manage simultaneously?</h4>
+        <div class="faq-icon">+</div>
+      </div>
+      <div class="faq-a">Pro plans support up to 25 active schemes with full agent coverage. Enterprise plans are unlimited. The orchestrator architecture scales horizontally — each agent instance handles scheme monitoring independently, so performance is consistent regardless of portfolio count.</div>
+    </div>
+
+    <div class="faq-item" data-q="reporting agent fund factsheet automated">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <h4>Can the Reporting Agent generate fund factsheets automatically?</h4>
+        <div class="faq-icon">+</div>
+      </div>
+      <div class="faq-a">Yes. The Reporting Agent generates AMFI-format monthly factsheets, investor presentations, and internal risk reports with a single click. Templates are customizable. Reports are delivered via email, Slack, or download from the dashboard. Scheduled auto-generation (daily, weekly, monthly) is available on Pro and Enterprise plans. <span class="faq-agent-tag">Reporting Agent</span></div>
+    </div>
+
+    <div class="faq-item" data-q="white label branding enterprise amc">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <h4>Is white-labeling available for AMC-branded deployment?</h4>
+        <div class="faq-icon">+</div>
+      </div>
+      <div class="faq-a">White-labeling is available on the Enterprise plan. This includes custom domain deployment, AMC logo and color scheme across all dashboards, custom email templates for agent alerts, and fully branded investor-facing reports. Contact our team for a white-label demo.</div>
+    </div>
+
+    <div id="faq-no-results" style="display:none;text-align:center;padding:3rem 0;color:var(--muted)">
+      <p style="font-size:2rem;margin-bottom:0.75rem">🔍</p>
+      <p>No matching questions found. Try a different search term.</p>
+    </div>
+  </div>
+
+  <div class="footer-bar">
+    <span class="footer-logo">Chanakya</span>
+    <div class="footer-links">
+      <a onclick="navigate('home')">Home</a>
+      <a onclick="navigate('pricing')">Pricing</a>
+    </div>
+    <span>© 2025 Chanakya AI.</span>
+  </div>
+</div>
+
+<!-- ============================================================
+     PRICING PAGE
+============================================================ -->
+<div id="page-pricing" class="page">
+
+  <div class="pricing-hero">
+    <p class="eyebrow">Transparent Pricing</p>
+    <h1>Plans for Every AMC Scale</h1>
+    <p>Start free, grow into Pro. Enterprise for full-suite deployment across your fund house.</p>
+    <div class="toggle-row">
+      <span class="toggle-label active" id="monthly-label">Monthly</span>
+      <button class="toggle-switch" id="billing-toggle" onclick="toggleBilling()"></button>
+      <span class="toggle-label" id="annual-label">Annual</span>
+      <span class="discount-badge" id="discount-badge" style="display:none">Save 20%</span>
+    </div>
+  </div>
+
+  <div class="pricing-cards">
+    <div class="pricing-grid">
+
+      <!-- Free -->
+      <div class="plan-card">
+        <p class="plan-name">Free</p>
+        <p class="plan-price">₹<span>0</span></p>
+        <p class="plan-period">Forever free</p>
+        <p class="plan-desc">For analysts exploring AI-assisted research and basic portfolio tracking.</p>
+        <ul class="plan-features">
+          <li>Research Agent (10 briefs/mo)</li>
+          <li>Portfolio dashboard (manual upload)</li>
+          <li>3 active watchlist stocks</li>
+          <li>Email alerts (daily digest)</li>
+          <li class="dim">Live market feeds</li>
+          <li class="dim">Risk &amp; Compliance Agents</li>
+          <li class="dim">API access</li>
+        </ul>
+        <button class="plan-btn-full" onclick="navigate('signup')">Get Started Free</button>
+      </div>
+
+      <!-- Pro -->
+      <div class="plan-card featured">
+        <div class="popular-badge">Most Popular</div>
+        <p class="plan-name">Pro</p>
+        <p class="plan-price">₹<span id="pro-price">18,000</span></p>
+        <p class="plan-period" id="pro-period">per month · billed monthly</p>
+        <p class="plan-desc">For fund managers running multiple schemes who need the full agent suite.</p>
+        <ul class="plan-features">
+          <li>All 5 AI Agents</li>
+          <li>Up to 25 active schemes</li>
+          <li>Live NSE/BSE market feeds</li>
+          <li>SEBI compliance monitoring</li>
+          <li>Slack + Email alerts</li>
+          <li>API access (1,000 calls/day)</li>
+          <li>One-click report generation</li>
+        </ul>
+        <button class="plan-btn-full" onclick="navigate('signup')">Start Free Trial</button>
+      </div>
+
+      <!-- Enterprise -->
+      <div class="plan-card">
+        <p class="plan-name">Enterprise</p>
+        <p class="plan-price" style="font-size:2rem">Custom</p>
+        <p class="plan-period">Tailored to your AUM</p>
+        <p class="plan-desc">For AMCs and fund houses requiring white-label deployment and dedicated support.</p>
+        <ul class="plan-features">
+          <li>Everything in Pro</li>
+          <li>Unlimited schemes</li>
+          <li>White-label &amp; custom branding</li>
+          <li>Dedicated success manager</li>
+          <li>On-premise / data residency</li>
+          <li>Custom SLA &amp; 99.99% uptime</li>
+          <li>Priority API (unlimited)</li>
+        </ul>
+        <button class="plan-btn-full" onclick="alert('Our enterprise team will contact you shortly!')">Contact Sales</button>
+      </div>
+
+    </div>
+    <div class="guarantee-row">
+      <strong>14-day free trial</strong> on Pro · No credit card required · Cancel anytime
+    </div>
+  </div>
+
+  <div class="footer-bar">
+    <span class="footer-logo">Chanakya</span>
+    <div class="footer-links">
+      <a onclick="navigate('home')">Home</a>
+      <a onclick="navigate('faq')">FAQ</a>
+    </div>
+    <span>© 2025 Chanakya AI.</span>
+  </div>
+</div>
+
+<!-- ============================================================
+     LOGIN PAGE
+============================================================ -->
+<div id="page-login" class="page">
+  <div class="auth-page">
+    <div class="auth-card">
+      <p class="auth-logo">Chana<span>kya</span></p>
+      <p class="auth-tagline">Automate Your AMC. Log in to continue.</p>
+
+      <button class="btn-social" onclick="handleSocialAuth('Google')">
+        <svg class="social-icon" viewBox="0 0 18 18" fill="none">
+          <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/>
+          <path d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 009 18z" fill="#34A853"/>
+          <path d="M3.964 10.71A5.41 5.41 0 013.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 000 9c0 1.452.348 2.827.957 4.042l3.007-2.332z" fill="#FBBC05"/>
+          <path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 00.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z" fill="#EA4335"/>
+        </svg>
+        Continue with Google
+      </button>
+      <button class="btn-social" onclick="handleSocialAuth('Supabase')">
+        <svg class="social-icon" viewBox="0 0 18 18" fill="none">
+          <rect width="18" height="18" rx="4" fill="#1C4532"/>
+          <path d="M9.5 3L4 10.5h5.5V15l5.5-7.5H9.5V3z" fill="#68D391"/>
+        </svg>
+        Continue with Supabase Auth
+      </button>
+
+      <div class="auth-divider"><span>or sign in with email</span></div>
+
+      <div class="form-group">
+        <label>Work Email</label>
+        <input type="email" id="login-email" placeholder="you@yourfund.com" oninput="validateLoginEmail(this)">
+        <p class="field-error" id="login-email-err">Please use your employee email address.</p>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="••••••••" oninput="clearError('login-password')">
+        <p class="field-error" id="login-password-err">Incorrect password. Please try again.</p>
+      </div>
+      <div class="form-row">
+        <label class="remember-row">
+          <input type="checkbox" style="width:14px;height:14px"> Remember me
+        </label>
+        <a class="forgot-link">Forgot password?</a>
+      </div>
+      <button class="btn-auth" onclick="handleLogin()">Sign In →</button>
+
+      <div class="auth-switch">
+        Don't have an account? <a onclick="navigate('signup')">Create one free</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SIGNUP PAGE
+============================================================ -->
+<div id="page-signup" class="page">
+  <div class="auth-page">
+    <div class="auth-card">
+      <p class="auth-logo">Chana<span>kya</span></p>
+      <p class="auth-tagline">Automate Your AMC. Start free today.</p>
+
+      <button class="btn-social" onclick="handleSocialAuth('Google')">
+        <svg class="social-icon" viewBox="0 0 18 18" fill="none">
+          <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/>
+          <path d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 009 18z" fill="#34A853"/>
+          <path d="M3.964 10.71A5.41 5.41 0 013.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 000 9c0 1.452.348 2.827.957 4.042l3.007-2.332z" fill="#FBBC05"/>
+          <path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 00.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z" fill="#EA4335"/>
+        </svg>
+        Sign up with Google
+      </button>
+      <button class="btn-social" onclick="handleSocialAuth('Supabase')">
+        <svg class="social-icon" viewBox="0 0 18 18" fill="none">
+          <rect width="18" height="18" rx="4" fill="#1C4532"/>
+          <path d="M9.5 3L4 10.5h5.5V15l5.5-7.5H9.5V3z" fill="#68D391"/>
+        </svg>
+        Sign up with Supabase Auth
+      </button>
+
+      <div class="auth-divider"><span>or create account</span></div>
+
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="signup-name" placeholder="Arjun Rao" oninput="clearSignupError('signup-name')">
+        <p class="field-error" id="signup-name-err">Please enter your full name.</p>
+      </div>
+      <div class="form-group">
+        <label>Work Email</label>
+        <input type="email" id="signup-email" placeholder="you@yourfund.com" oninput="validateSignupEmail(this)">
+        <p class="field-error" id="signup-email-err">Employee email required (no gmail/yahoo).</p>
+      </div>
+      <div class="form-group">
+        <label>AMC / Fund House Name</label>
+        <input type="text" id="signup-amc" placeholder="Pinnacle AMC Pvt. Ltd." oninput="clearSignupError('signup-amc')">
+        <p class="field-error" id="signup-amc-err">Please enter your fund house name.</p>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="signup-password" placeholder="Min 8 characters" oninput="validatePassword(this)">
+        <p class="field-error" id="signup-password-err">Password must be at least 8 characters.</p>
+      </div>
+
+      <button class="btn-auth" onclick="handleSignup()">Create Free Account →</button>
+
+      <div class="auth-terms">
+        By signing up, you agree to our <a>Terms of Service</a> and <a>Privacy Policy</a>. We're SEBI-data-compliant.
+      </div>
+      <div class="auth-switch">
+        Already have an account? <a onclick="navigate('login')">Sign in</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     DASHBOARD PAGE
+============================================================ -->
+<div id="page-dashboard" class="page">
+  <div class="dash-layout">
+
+    <!-- Sidebar -->
+    <aside class="dash-sidebar">
+      <p class="sidebar-section-label">Overview</p>
+      <div class="sidebar-item active" onclick="showDashView('overview', this)">
+        <span class="sidebar-icon">🏠</span> Dashboard
+      </div>
+
+      <p class="sidebar-section-label">Agents</p>
+      <div class="sidebar-item" onclick="showDashView('portfolio', this)">
+        <span class="sidebar-icon">📊</span> Portfolio Agent
+      </div>
+      <div class="sidebar-item" onclick="showDashView('research', this)">
+        <span class="sidebar-icon">🔬</span> Research Agent
+      </div>
+      <div class="sidebar-item" onclick="showDashView('risk', this)">
+        <span class="sidebar-icon">🛡</span> Risk Agent
+      </div>
+      <div class="sidebar-item" onclick="showDashView('comms', this)">
+        <span class="sidebar-icon">💬</span> Communication Agent
+      </div>
+      <div class="sidebar-item" onclick="showDashView('compliance', this)">
+        <span class="sidebar-icon">⚖</span> Compliance Agent
+      </div>
+
+      <p class="sidebar-section-label">Workspace</p>
+      <div class="sidebar-item" onclick="showDashView('documents', this)">
+        <span class="sidebar-icon">📁</span> Documents
+      </div>
+      <div class="sidebar-item" onclick="showDashView('alerts', this)">
+        <span class="sidebar-icon">🔔</span> Alerts
+        <span style="margin-left:auto;background:var(--danger);color:white;font-size:10px;padding:1px 7px;border-radius:100px;">3</span>
+      </div>
+      <div class="sidebar-item" onclick="showDashView('settings', this)">
+        <span class="sidebar-icon">⚙️</span> Settings
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-user">
+          <div class="sidebar-avatar">AR</div>
+          <div>
+            <div class="sidebar-user-name">Arjun Rao</div>
+            <div class="sidebar-user-role">Fund Manager · Pinnacle AMC</div>
+          </div>
+        </div>
+        <div class="sidebar-logout" onclick="navigate('home')">← Log out</div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="dash-main">
+
+      <!-- ===== OVERVIEW VIEW ===== -->
+      <div id="dv-overview" class="dash-view">
+        <div class="dash-header">
+          <div>
+            <p class="dash-welcome">Good morning, Arjun 👋</p>
+            <h2 class="dash-title">Agent Command Centre</h2>
+            <p class="dash-date" id="dash-live-date"></p>
+          </div>
+          <div class="dash-actions">
+            <button class="btn-ghost">📥 Export Report</button>
+            <button class="btn-primary">+ New Task →</button>
+          </div>
+        </div>
+
+        <div class="kpi-strip">
+          <div class="kpi-card">
+            <div class="kpi-label">AUM Monitored</div>
+            <div class="kpi-value">₹8,240<span style="font-size:1rem">Cr</span></div>
+            <div class="kpi-delta pos">↑ ₹180Cr this week</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Active Schemes</div>
+            <div class="kpi-value">18</div>
+            <div class="kpi-delta pos">All in compliance</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Risk Alerts Today</div>
+            <div class="kpi-value">3</div>
+            <div class="kpi-delta neg">↑ 2 new since yesterday</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">SEBI Compliance</div>
+            <div class="kpi-value">99.7<span style="font-size:1rem">%</span></div>
+            <div class="kpi-delta pos">No violations flagged</div>
+          </div>
+        </div>
+
+        <p style="font-size:11px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:1rem;">Active Agents</p>
+        <div class="overview-agent-strip">
+          <div class="ov-agent-tile" onclick="showDashView('portfolio', document.querySelector('[onclick*=portfolio]'))">
+            <div class="ov-tile-icon portfolio">📊</div>
+            <div class="ov-tile-name">Portfolio Agent</div>
+            <div class="ov-tile-status"><span class="status-dot running"></span> Running</div>
+            <div class="ov-tile-arrow">→</div>
+          </div>
+          <div class="ov-agent-tile" onclick="showDashView('research', document.querySelector('[onclick*=research]'))">
+            <div class="ov-tile-icon research">🔬</div>
+            <div class="ov-tile-name">Research Agent</div>
+            <div class="ov-tile-status"><span class="status-dot running"></span> Running</div>
+            <div class="ov-tile-arrow">→</div>
+          </div>
+          <div class="ov-agent-tile" onclick="showDashView('risk', document.querySelector('[onclick*=risk]'))">
+            <div class="ov-tile-icon risk">🛡</div>
+            <div class="ov-tile-name">Risk Agent</div>
+            <div class="ov-tile-status"><span class="status-dot alert"></span> 3 Alerts</div>
+            <div class="ov-tile-arrow">→</div>
+          </div>
+          <div class="ov-agent-tile" onclick="showDashView('comms', document.querySelector('[onclick*=comms]'))">
+            <div class="ov-tile-icon comms">💬</div>
+            <div class="ov-tile-name">Communication Agent</div>
+            <div class="ov-tile-status"><span class="status-dot running"></span> Running</div>
+            <div class="ov-tile-arrow">→</div>
+          </div>
+          <div class="ov-agent-tile" onclick="showDashView('compliance', document.querySelector('[onclick*=compliance]'))">
+            <div class="ov-tile-icon compliance">⚖</div>
+            <div class="ov-tile-name">Compliance Agent</div>
+            <div class="ov-tile-status"><span class="status-dot running"></span> Running</div>
+            <div class="ov-tile-arrow">→</div>
+          </div>
+        </div>
+
+        <div class="dash-bottom" style="margin-top:1.25rem;">
+          <div class="activity-feed">
+            <div class="feed-title">Recent Agent Activity <span>View all</span></div>
+            <div class="feed-item">
+              <div class="feed-icon-wrap risk">🛡</div>
+              <div><div class="feed-text"><strong>Risk Agent</strong> flagged elevated sector concentration in HDFC Bank across 3 schemes.</div><div class="feed-time">2 minutes ago</div></div>
+            </div>
+            <div class="feed-item">
+              <div class="feed-icon-wrap research">🔬</div>
+              <div><div class="feed-text"><strong>Research Agent</strong> published morning brief — 14 articles, 3 earnings updates, 1 SEBI circular.</div><div class="feed-time">18 minutes ago</div></div>
+            </div>
+            <div class="feed-item">
+              <div class="feed-icon-wrap portfolio">📊</div>
+              <div><div class="feed-text"><strong>Portfolio Agent</strong> recommended rebalancing Mid-Cap Growth Fund — Equity ↑4%, Debt ↓4%.</div><div class="feed-time">1 hour ago</div></div>
+            </div>
+            <div class="feed-item">
+              <div class="feed-icon-wrap comms">💬</div>
+              <div><div class="feed-text"><strong>Communication Agent</strong> dispatched Q1 investor report to 240 HNI clients. Compliance approved.</div><div class="feed-time">3 hours ago</div></div>
+            </div>
+            <div class="feed-item">
+              <div class="feed-icon-wrap compliance">⚖</div>
+              <div><div class="feed-text"><strong>Compliance Agent</strong> auto-cleared 12 outgoing communications. No violations found.</div><div class="feed-time">4 hours ago</div></div>
+            </div>
+          </div>
+          <div class="quick-panel">
+            <div class="quick-panel-title">Platform Health</div>
+            <div class="quick-stat-row"><span class="quick-stat-label">Portfolio Agent</span><span class="quick-stat-val good">● Active</span></div>
+            <div class="quick-stat-row"><span class="quick-stat-label">Research Agent</span><span class="quick-stat-val good">● Active</span></div>
+            <div class="quick-stat-row"><span class="quick-stat-label">Risk Agent</span><span class="quick-stat-val warn">● 3 Alerts</span></div>
+            <div class="quick-stat-row"><span class="quick-stat-label">Communication Agent</span><span class="quick-stat-val good">● Active</span></div>
+            <div class="quick-stat-row"><span class="quick-stat-label">Compliance Agent</span><span class="quick-stat-val good">● Active</span></div>
+            <div class="quick-stat-row"><span class="quick-stat-label">NSE/BSE Feed</span><span class="quick-stat-val good">● Live</span></div>
+            <div class="quick-stat-row"><span class="quick-stat-label">Last full sync</span><span class="quick-stat-val">4 min ago</span></div>
+            <div class="quick-stat-row"><span class="quick-stat-label">Uptime this month</span><span class="quick-stat-val good">99.98%</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PORTFOLIO AGENT VIEW ===== -->
+      <div id="dv-portfolio" class="dash-view" style="display:none;">
+        <div class="aw-header">
+          <div class="aw-back" onclick="showDashView('overview', document.querySelector('[onclick*=overview]'))">← Dashboard</div>
+          <div class="aw-title-block">
+            <span class="aw-icon portfolio">📊</span>
+            <div>
+              <div class="aw-agent-label">Agent 01 · AI-Powered Portfolio Optimization</div>
+              <h2 class="aw-name">Portfolio Agent</h2>
+            </div>
+            <span class="aw-badge running">● Running</span>
+          </div>
+        </div>
+
+        <!-- Metrics strip -->
+        <div class="aw-metrics">
+          <div class="aw-metric"><div class="aw-mval">₹8,240Cr</div><div class="aw-mlabel">AUM Under Optimization</div></div>
+          <div class="aw-metric"><div class="aw-mval">12,400+</div><div class="aw-mlabel">Scenarios Simulated Today</div></div>
+          <div class="aw-metric"><div class="aw-mval">8</div><div class="aw-mlabel">Pending Rebalancing Actions</div></div>
+          <div class="aw-metric"><div class="aw-mval" style="color:#2E7D32">+2.3%</div><div class="aw-mlabel">Avg. Sharpe Improvement</div></div>
+        </div>
+
+        <div class="aw-body">
+          <!-- Left: Controls -->
+          <div class="aw-col">
+
+            <!-- Client Risk Profile -->
+            <div class="aw-card">
+              <div class="aw-card-title">📋 Client Risk Profile</div>
+              <div class="aw-field-row">
+                <div class="aw-field">
+                  <label>Client / Scheme</label>
+                  <select><option>Mid-Cap Growth Fund</option><option>Debt Hybrid Fund</option><option>Small Cap Equity</option><option>Balanced Advantage</option></select>
+                </div>
+                <div class="aw-field">
+                  <label>Risk Appetite</label>
+                  <select><option>Moderate</option><option>Conservative</option><option>Aggressive</option></select>
+                </div>
+              </div>
+              <div class="aw-field">
+                <label>Investment Horizon</label>
+                <div class="aw-slider-row">
+                  <input type="range" min="1" max="10" value="5" oninput="document.getElementById('horizon-val').textContent=this.value+' yr'">
+                  <span id="horizon-val" class="aw-slider-val">5 yr</span>
+                </div>
+              </div>
+              <div class="aw-field">
+                <label>Target Return (%)</label>
+                <div class="aw-slider-row">
+                  <input type="range" min="8" max="24" value="14" oninput="document.getElementById('return-val').textContent=this.value+'%'">
+                  <span id="return-val" class="aw-slider-val">14%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- What-If Simulation -->
+            <div class="aw-card">
+              <div class="aw-card-title">⚡ What-If Simulation</div>
+              <p class="aw-card-sub">Adjust allocation sliders — PPO model re-runs across 1,000 scenarios</p>
+              <div class="aw-alloc-row"><span class="aw-alloc-label">Equity</span><input type="range" class="aw-alloc" min="0" max="100" value="60" oninput="syncAlloc(this,'eq-val')"><span class="aw-alloc-num" id="eq-val">60%</span></div>
+              <div class="aw-alloc-row"><span class="aw-alloc-label">Debt</span><input type="range" class="aw-alloc" min="0" max="100" value="25" oninput="syncAlloc(this,'dt-val')"><span class="aw-alloc-num" id="dt-val">25%</span></div>
+              <div class="aw-alloc-row"><span class="aw-alloc-label">Gold</span><input type="range" class="aw-alloc" min="0" max="100" value="10" oninput="syncAlloc(this,'gd-val')"><span class="aw-alloc-num" id="gd-val">10%</span></div>
+              <div class="aw-alloc-row"><span class="aw-alloc-label">Cash</span><input type="range" class="aw-alloc" min="0" max="100" value="5" oninput="syncAlloc(this,'cs-val')"><span class="aw-alloc-num" id="cs-val">5%</span></div>
+              <button class="aw-btn-run" onclick="runSimulation()">▶ Run PPO Simulation</button>
+            </div>
+
+          </div>
+
+          <!-- Right: Output -->
+          <div class="aw-col">
+
+            <!-- Allocation Heatmap -->
+            <div class="aw-card">
+              <div class="aw-card-title">🗺 Allocation Heatmap</div>
+              <div class="aw-heatmap" id="alloc-heatmap">
+                <div class="hm-cell" style="--bg:#2E7D32;--w:60%"><span>Equity</span><strong>60%</strong></div>
+                <div class="hm-cell" style="--bg:#1565C0;--w:25%"><span>Debt</span><strong>25%</strong></div>
+                <div class="hm-cell" style="--bg:#C9A84C;--w:10%"><span>Gold</span><strong>10%</strong></div>
+                <div class="hm-cell" style="--bg:#8A8878;--w:5%"><span>Cash</span><strong>5%</strong></div>
+              </div>
+            </div>
+
+            <!-- AI Recommendation -->
+            <div class="aw-card" id="simulation-output">
+              <div class="aw-card-title">🤖 PPO Recommendation</div>
+              <div class="aw-reco-box">
+                <div class="aw-reco-status">Awaiting simulation run...</div>
+                <div class="aw-reco-detail" style="display:none;" id="reco-detail">
+                  <div class="aw-reco-row"><span>Expected Return</span><strong class="pos">+14.8%</strong></div>
+                  <div class="aw-reco-row"><span>Sharpe Ratio</span><strong class="pos">1.42</strong></div>
+                  <div class="aw-reco-row"><span>Max Drawdown</span><strong class="neg">-8.3%</strong></div>
+                  <div class="aw-reco-row"><span>VaR (95%)</span><strong class="neg">2.1%</strong></div>
+                  <div class="aw-reco-action">Recommendation: <strong>Approve rebalancing</strong></div>
+                  <div class="aw-action-btns">
+                    <button class="aw-btn-approve" onclick="approveReco()">✓ Approve &amp; Execute</button>
+                    <button class="aw-btn-reject" onclick="rejectReco()">✕ Reject</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Prices -->
+            <div class="aw-card">
+              <div class="aw-card-title">📡 Live Prices · yfinance / NSE</div>
+              <div class="aw-live-prices">
+                <div class="aw-price-row"><span class="aw-sym">NIFTY50</span><span class="aw-price">22,430</span><span class="aw-chg pos">+1.2%</span></div>
+                <div class="aw-price-row"><span class="aw-sym">SENSEX</span><span class="aw-price">73,820</span><span class="aw-chg pos">+0.9%</span></div>
+                <div class="aw-price-row"><span class="aw-sym">HDFC Bank</span><span class="aw-price">₹1,682</span><span class="aw-chg neg">-0.4%</span></div>
+                <div class="aw-price-row"><span class="aw-sym">Reliance</span><span class="aw-price">₹2,910</span><span class="aw-chg pos">+0.8%</span></div>
+                <div class="aw-price-row"><span class="aw-sym">TCS</span><span class="aw-price">₹3,740</span><span class="aw-chg pos">+1.1%</span></div>
+              </div>
+              <div class="aw-feed-status">● Live feed active · Last sync 43s ago</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== RESEARCH AGENT VIEW ===== -->
+      <div id="dv-research" class="dash-view" style="display:none;">
+        <div class="aw-header">
+          <div class="aw-back" onclick="showDashView('overview', document.querySelector('[onclick*=overview]'))">← Dashboard</div>
+          <div class="aw-title-block">
+            <span class="aw-icon research">🔬</span>
+            <div>
+              <div class="aw-agent-label">Agent 02 · Market Intelligence at Lightspeed</div>
+              <h2 class="aw-name">Research Agent</h2>
+            </div>
+            <span class="aw-badge running">● Running</span>
+          </div>
+        </div>
+        <div class="aw-metrics">
+          <div class="aw-metric"><div class="aw-mval">14</div><div class="aw-mlabel">Articles Processed Today</div></div>
+          <div class="aw-metric"><div class="aw-mval">3</div><div class="aw-mlabel">Earnings Updates</div></div>
+          <div class="aw-metric"><div class="aw-mval" style="color:#2E7D32">+0.71</div><div class="aw-mlabel">Avg. Sentiment Score</div></div>
+          <div class="aw-metric"><div class="aw-mval">2</div><div class="aw-mlabel">Policy Changes Flagged</div></div>
+        </div>
+        <div class="aw-body">
+          <div class="aw-col">
+            <!-- Fetch Controls -->
+            <div class="aw-card">
+              <div class="aw-card-title">📡 Data Fetch Controls</div>
+              <div class="aw-field">
+                <label>Sources</label>
+                <div class="aw-checkbox-group">
+                  <label class="aw-check"><input type="checkbox" checked> Economic Times</label>
+                  <label class="aw-check"><input type="checkbox" checked> BSE / NSE Filings</label>
+                  <label class="aw-check"><input type="checkbox" checked> Company Announcements</label>
+                  <label class="aw-check"><input type="checkbox"> Bloomberg India</label>
+                  <label class="aw-check"><input type="checkbox" checked> SEBI Circulars</label>
+                </div>
+              </div>
+              <div class="aw-field">
+                <label>Filter by Sector</label>
+                <select><option>All Sectors</option><option>Banking &amp; Finance</option><option>IT / Technology</option><option>Pharma</option><option>Energy</option><option>FMCG</option></select>
+              </div>
+              <div class="aw-field">
+                <label>Link to Portfolio</label>
+                <select><option>Mid-Cap Growth Fund</option><option>Debt Hybrid Fund</option><option>All Schemes</option></select>
+              </div>
+              <button class="aw-btn-run" onclick="fetchResearch()">🔍 Fetch &amp; Analyse Now</button>
+            </div>
+
+            <!-- Sector Rotation Radar -->
+            <div class="aw-card">
+              <div class="aw-card-title">🔄 Sector Rotation Signals</div>
+              <div class="aw-sector-list">
+                <div class="aw-sector-row"><span>Banking</span><div class="aw-sent-bar"><div style="width:82%;background:#2E7D32"></div></div><span class="pos">Bullish</span></div>
+                <div class="aw-sector-row"><span>IT</span><div class="aw-sent-bar"><div style="width:54%;background:#C9A84C"></div></div><span style="color:#C9A84C">Neutral</span></div>
+                <div class="aw-sector-row"><span>Pharma</span><div class="aw-sent-bar"><div style="width:71%;background:#2E7D32"></div></div><span class="pos">Bullish</span></div>
+                <div class="aw-sector-row"><span>Energy</span><div class="aw-sent-bar"><div style="width:38%;background:var(--danger)"></div></div><span class="neg">Bearish</span></div>
+                <div class="aw-sector-row"><span>FMCG</span><div class="aw-sent-bar"><div style="width:60%;background:#C9A84C"></div></div><span style="color:#C9A84C">Neutral</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="aw-col">
+            <!-- Research Briefs Feed -->
+            <div class="aw-card" style="flex:1">
+              <div class="aw-card-title" style="display:flex;justify-content:space-between;align-items:center;">
+                📄 Research Briefs
+                <span id="research-status" class="aw-feed-status" style="position:static">● Live</span>
+              </div>
+              <div class="aw-brief-list" id="brief-list">
+                <div class="aw-brief-item">
+                  <div class="aw-brief-tag m&a">M&amp;A</div>
+                  <div class="aw-brief-body">
+                    <div class="aw-brief-headline">Tata Group eyes acquisition of mid-cap pharma firm — deal valued at ₹4,200Cr</div>
+                    <div class="aw-brief-meta">Economic Times · 8 min ago · <span class="pos">Sentiment +0.82</span></div>
+                  </div>
+                </div>
+                <div class="aw-brief-item">
+                  <div class="aw-brief-tag policy">SEBI</div>
+                  <div class="aw-brief-body">
+                    <div class="aw-brief-headline">SEBI circular: New stress testing norms for liquid funds effective June 2025</div>
+                    <div class="aw-brief-meta">SEBI.gov.in · 22 min ago · <span style="color:#C9A84C">Sentiment 0.45</span></div>
+                  </div>
+                </div>
+                <div class="aw-brief-item">
+                  <div class="aw-brief-tag earnings">Earnings</div>
+                  <div class="aw-brief-body">
+                    <div class="aw-brief-headline">HDFC Bank Q4: Net profit up 18% YoY — NIM improves to 4.3%; beats estimates</div>
+                    <div class="aw-brief-meta">BSE Filings · 1 hr ago · <span class="pos">Sentiment +0.91</span></div>
+                  </div>
+                </div>
+                <div class="aw-brief-item">
+                  <div class="aw-brief-tag macro">Macro</div>
+                  <div class="aw-brief-body">
+                    <div class="aw-brief-headline">RBI holds repo rate at 6.5% — signals rate cut possible in H2 2025</div>
+                    <div class="aw-brief-meta">Mint · 2 hr ago · <span class="pos">Sentiment +0.67</span></div>
+                  </div>
+                </div>
+                <div class="aw-brief-item">
+                  <div class="aw-brief-tag neg-flag">⚠ Flag</div>
+                  <div class="aw-brief-body">
+                    <div class="aw-brief-headline">Crude oil up 4% this week — energy import pressure could widen CAD</div>
+                    <div class="aw-brief-meta">Bloomberg India · 3 hr ago · <span class="neg">Sentiment -0.61</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== RISK AGENT VIEW ===== -->
+      <div id="dv-risk" class="dash-view" style="display:none;">
+        <div class="aw-header">
+          <div class="aw-back" onclick="showDashView('overview', document.querySelector('[onclick*=overview]'))">← Dashboard</div>
+          <div class="aw-title-block">
+            <span class="aw-icon risk">🛡</span>
+            <div>
+              <div class="aw-agent-label">Agent 03 · 24/7 Portfolio Risk Guardian</div>
+              <h2 class="aw-name">Risk Agent</h2>
+            </div>
+            <span class="aw-badge alert">● 3 Active Alerts</span>
+          </div>
+        </div>
+        <div class="aw-metrics">
+          <div class="aw-metric"><div class="aw-mval neg">2.1%</div><div class="aw-mlabel">Portfolio VaR (95%, 1-day)</div></div>
+          <div class="aw-metric"><div class="aw-mval neg">3</div><div class="aw-mlabel">Active Alerts</div></div>
+          <div class="aw-metric"><div class="aw-mval">18</div><div class="aw-mlabel">Schemes Monitored</div></div>
+          <div class="aw-metric"><div class="aw-mval">12.4%</div><div class="aw-mlabel">Avg. Volatility (30d)</div></div>
+        </div>
+        <div class="aw-body">
+          <div class="aw-col">
+
+            <!-- Risk Metrics Panel -->
+            <div class="aw-card">
+              <div class="aw-card-title">📊 Live Risk Metrics</div>
+              <div class="aw-risk-metric-list">
+                <div class="aw-risk-row"><span>VaR (95%, 1-day)</span><div class="aw-risk-bar-wrap"><div class="aw-risk-bar" style="width:42%;background:#C94545"></div></div><strong class="neg">2.1%</strong></div>
+                <div class="aw-risk-row"><span>Volatility (30d)</span><div class="aw-risk-bar-wrap"><div class="aw-risk-bar" style="width:62%;background:#C9A84C"></div></div><strong style="color:#C9A84C">12.4%</strong></div>
+                <div class="aw-risk-row"><span>Sector Concentration</span><div class="aw-risk-bar-wrap"><div class="aw-risk-bar" style="width:78%;background:#C94545"></div></div><strong class="neg">18% ↑</strong></div>
+                <div class="aw-risk-row"><span>Liquidity Ratio</span><div class="aw-risk-bar-wrap"><div class="aw-risk-bar" style="width:55%;background:#C9A84C"></div></div><strong style="color:#C9A84C">0.74</strong></div>
+                <div class="aw-risk-row"><span>Duration Risk</span><div class="aw-risk-bar-wrap"><div class="aw-risk-bar" style="width:30%;background:#2E7D32"></div></div><strong class="pos">Low</strong></div>
+              </div>
+            </div>
+
+            <!-- Stress Test -->
+            <div class="aw-card">
+              <div class="aw-card-title">🔥 Stress Test Simulator</div>
+              <p class="aw-card-sub">Run scenario against current portfolio</p>
+              <div class="aw-field">
+                <label>Scenario</label>
+                <select id="stress-scenario">
+                  <option>Market Crash (-20%)</option>
+                  <option>Rate Hike (+200bps)</option>
+                  <option>Geopolitical Event</option>
+                  <option>Currency Depreciation (-10%)</option>
+                  <option>Liquidity Crisis</option>
+                </select>
+              </div>
+              <div class="aw-field">
+                <label>Scheme</label>
+                <select><option>All Schemes</option><option>Mid-Cap Growth Fund</option><option>Debt Hybrid</option></select>
+              </div>
+              <button class="aw-btn-run" style="background:var(--danger)" onclick="runStressTest()">⚡ Run Stress Test</button>
+              <div class="aw-stress-result" id="stress-result" style="display:none;">
+                <div class="aw-stress-row"><span>Estimated Drawdown</span><strong class="neg" id="stress-drawdown">-14.2%</strong></div>
+                <div class="aw-stress-row"><span>VaR Breach</span><strong class="neg">Yes — exceeds 3% threshold</strong></div>
+                <div class="aw-stress-row"><span>Recovery Time (est.)</span><strong>8–14 months</strong></div>
+                <div class="aw-stress-action">⚠ Alert sent to Fund Manager</div>
+              </div>
+            </div>
+
+          </div>
+          <div class="aw-col">
+
+            <!-- Risk Heatmap -->
+            <div class="aw-card">
+              <div class="aw-card-title">🗺 Risk Heatmap by Asset / Sector</div>
+              <div class="aw-heatmap-grid">
+                <div class="aw-hm-cell high">HDFC Bank<br><small>Concentration</small></div>
+                <div class="aw-hm-cell med">IT Sector<br><small>Volatility</small></div>
+                <div class="aw-hm-cell low">Pharma<br><small>Liquidity</small></div>
+                <div class="aw-hm-cell med">Reliance<br><small>Exposure</small></div>
+                <div class="aw-hm-cell low">Gold ETF<br><small>Duration</small></div>
+                <div class="aw-hm-cell high">Small Cap<br><small>Liquidity</small></div>
+                <div class="aw-hm-cell low">Govt Bonds<br><small>Duration</small></div>
+                <div class="aw-hm-cell med">FMCG<br><small>Volatility</small></div>
+                <div class="aw-hm-cell low">Cash<br><small>Liquidity</small></div>
+              </div>
+              <div class="aw-hm-legend"><span class="aw-hm-leg high">■ High Risk</span><span class="aw-hm-leg med">■ Medium</span><span class="aw-hm-leg low">■ Low Risk</span></div>
+            </div>
+
+            <!-- Active Alerts -->
+            <div class="aw-card">
+              <div class="aw-card-title">🔔 Active Alerts</div>
+              <div class="aw-alert-item">
+                <div class="aw-alert-badge high">HIGH</div>
+                <div class="aw-alert-content">
+                  <div class="aw-alert-msg">HDFC Bank sector concentration exceeds 18% in Scheme A &amp; B — rebalance recommended.</div>
+                  <div class="aw-alert-actions"><button class="aw-btn-sm approve" onclick="dismissAlert(this)">✓ Acknowledge</button><button class="aw-btn-sm" onclick="showDashView('portfolio', document.querySelector('[onclick*=portfolio]'))">→ Portfolio Agent</button></div>
+                </div>
+              </div>
+              <div class="aw-alert-item">
+                <div class="aw-alert-badge med">MED</div>
+                <div class="aw-alert-content">
+                  <div class="aw-alert-msg">Mid-Cap liquidity ratio below threshold in Small Cap Equity Fund.</div>
+                  <div class="aw-alert-actions"><button class="aw-btn-sm approve" onclick="dismissAlert(this)">✓ Acknowledge</button></div>
+                </div>
+              </div>
+              <div class="aw-alert-item">
+                <div class="aw-alert-badge low">LOW</div>
+                <div class="aw-alert-content">
+                  <div class="aw-alert-msg">Duration mismatch detected in Debt Hybrid Fund — within tolerance but monitor.</div>
+                  <div class="aw-alert-actions"><button class="aw-btn-sm approve" onclick="dismissAlert(this)">✓ Acknowledge</button></div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== COMMUNICATION AGENT VIEW ===== -->
+      <div id="dv-comms" class="dash-view" style="display:none;">
+        <div class="aw-header">
+          <div class="aw-back" onclick="showDashView('overview', document.querySelector('[onclick*=overview]'))">← Dashboard</div>
+          <div class="aw-title-block">
+            <span class="aw-icon comms">💬</span>
+            <div>
+              <div class="aw-agent-label">Agent 04 · Updated · Intelligent Client Communications</div>
+              <h2 class="aw-name">Communication Agent</h2>
+            </div>
+            <span class="aw-badge running">● Running</span>
+          </div>
+        </div>
+        <div class="aw-metrics">
+          <div class="aw-metric"><div class="aw-mval">240</div><div class="aw-mlabel">Reports Sent This Quarter</div></div>
+          <div class="aw-metric"><div class="aw-mval">97</div><div class="aw-mlabel">Documents in RAG Index</div></div>
+          <div class="aw-metric"><div class="aw-mval" style="color:#2E7D32">100%</div><div class="aw-mlabel">Compliance Pass Rate</div></div>
+          <div class="aw-metric"><div class="aw-mval">5</div><div class="aw-mlabel">Formats Supported</div></div>
+        </div>
+        <div class="aw-body">
+          <div class="aw-col">
+
+            <!-- Report Generator -->
+            <div class="aw-card">
+              <div class="aw-card-title">📑 Generate Investor Report</div>
+              <div class="aw-field">
+                <label>Report Type</label>
+                <select id="report-type"><option>Monthly Performance Report</option><option>Quarterly Review</option><option>HNI Portfolio Letter</option><option>Retail Investor Summary</option><option>Institutional Briefing</option></select>
+              </div>
+              <div class="aw-field-row">
+                <div class="aw-field">
+                  <label>Scheme</label>
+                  <select><option>All Schemes</option><option>Mid-Cap Growth</option><option>Debt Hybrid</option></select>
+                </div>
+                <div class="aw-field">
+                  <label>Investor Segment</label>
+                  <select><option>HNI</option><option>Retail</option><option>Institutional</option></select>
+                </div>
+              </div>
+              <div class="aw-field">
+                <label>Tone</label>
+                <div class="aw-toggle-btns" id="tone-toggle">
+                  <button class="aw-toggle active" onclick="setTone(this)">Professional</button>
+                  <button class="aw-toggle" onclick="setTone(this)">Friendly</button>
+                  <button class="aw-toggle" onclick="setTone(this)">Formal</button>
+                </div>
+              </div>
+              <button class="aw-btn-run" onclick="generateReport()">📄 Generate Report</button>
+              <div class="aw-report-preview" id="report-preview" style="display:none;">
+                <div class="aw-rp-header">✅ Report Generated · Pending Compliance Review</div>
+                <div class="aw-rp-body">Dear Investor,<br><br>Your <strong>Mid-Cap Growth Fund</strong> delivered a return of <strong>+14.2%</strong> this quarter, outperforming the Nifty Midcap 150 benchmark by <strong>+2.8%</strong>. Portfolio rebalancing was executed on 14 March 2025 per PPO recommendations...</div>
+                <div class="aw-rp-actions"><button class="aw-btn-sm approve">✓ Approve &amp; Send</button><button class="aw-btn-sm">✏ Edit</button><button class="aw-btn-sm">📥 Download PDF</button></div>
+              </div>
+            </div>
+
+            <!-- RAG Document Upload -->
+            <div class="aw-card">
+              <div class="aw-card-title">📂 Upload Document for RAG Q&amp;A</div>
+              <div class="aw-upload-zone" onclick="document.getElementById('rag-file').click()">
+                <div class="aw-upload-icon">⬆</div>
+                <div class="aw-upload-text">Drop PDF, Excel, or Word file here<br><small>or click to browse</small></div>
+                <input type="file" id="rag-file" style="display:none" accept=".pdf,.xlsx,.docx" onchange="handleFileUpload(this)">
+              </div>
+              <div class="aw-uploaded-files" id="uploaded-files">
+                <div class="aw-file-item">📄 Q3_Annual_Report_2024.pdf <span class="aw-file-badge indexed">Indexed</span></div>
+                <div class="aw-file-item">📊 Portfolio_Statement_Mar25.xlsx <span class="aw-file-badge indexed">Indexed</span></div>
+                <div class="aw-file-item">📝 HDFC_Research_Note.docx <span class="aw-file-badge indexed">Indexed</span></div>
+              </div>
+            </div>
+
+          </div>
+          <div class="aw-col">
+
+            <!-- RAG Q&A Chat -->
+            <div class="aw-card" style="display:flex;flex-direction:column;height:100%;min-height:420px;">
+              <div class="aw-card-title">🤖 RAG Document Q&amp;A</div>
+              <p class="aw-card-sub">Ask questions about your uploaded documents — answers with source citations</p>
+              <div class="aw-chat-window" id="rag-chat">
+                <div class="aw-chat-msg agent">
+                  <div class="aw-chat-bubble">Hello! I've indexed 3 documents. Ask me anything — e.g. "What's the debt ratio in Q3?" or "Summarise the risk factors in the HDFC note."</div>
+                </div>
+              </div>
+              <div class="aw-chat-input-row">
+                <input type="text" id="rag-input" class="aw-chat-input" placeholder="Ask a question about your documents..." onkeydown="if(event.key==='Enter')sendRagMsg()">
+                <button class="aw-chat-send" onclick="sendRagMsg()">→</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== COMPLIANCE AGENT VIEW ===== -->
+      <div id="dv-compliance" class="dash-view" style="display:none;">
+        <div class="aw-header">
+          <div class="aw-back" onclick="showDashView('overview', document.querySelector('[onclick*=overview]'))">← Dashboard</div>
+          <div class="aw-title-block">
+            <span class="aw-icon compliance">⚖</span>
+            <div>
+              <div class="aw-agent-label">Agent 05 · Regulatory Watchdog &amp; Audit Trail</div>
+              <h2 class="aw-name">Compliance Agent</h2>
+            </div>
+            <span class="aw-badge running">● Running · 0 violations</span>
+          </div>
+        </div>
+        <div class="aw-metrics">
+          <div class="aw-metric"><div class="aw-mval" style="color:#2E7D32">0</div><div class="aw-mlabel">Violations Today</div></div>
+          <div class="aw-metric"><div class="aw-mval">12</div><div class="aw-mlabel">Communications Cleared</div></div>
+          <div class="aw-metric"><div class="aw-mval" style="color:#2E7D32">99.7%</div><div class="aw-mlabel">SEBI Compliance Rate</div></div>
+          <div class="aw-metric"><div class="aw-mval">248</div><div class="aw-mlabel">Audit Log Entries Today</div></div>
+        </div>
+        <div class="aw-body">
+          <div class="aw-col">
+
+            <!-- Scan Output -->
+            <div class="aw-card">
+              <div class="aw-card-title">🔍 Scan Communication for Compliance</div>
+              <p class="aw-card-sub">Paste any draft output — the agent checks against SEBI/RBI guidelines before release</p>
+              <textarea class="aw-textarea" id="compliance-input" rows="6" placeholder="Paste recommendation, report, or client communication here..."></textarea>
+              <button class="aw-btn-run" onclick="runComplianceScan()">⚖ Scan for Violations</button>
+              <div class="aw-compliance-result" id="compliance-result" style="display:none;">
+                <div class="aw-cr-header ok" id="cr-header">✅ Passed — No violations found</div>
+                <div id="cr-details" class="aw-cr-details"></div>
+                <div class="aw-cr-footer">Logged · <span id="cr-timestamp"></span> · Arjun Rao</div>
+              </div>
+            </div>
+
+            <!-- Regulatory Guidelines -->
+            <div class="aw-card">
+              <div class="aw-card-title">📋 Regulatory Checklist</div>
+              <div class="aw-checklist">
+                <div class="aw-check-row pass"><span class="aw-cr-icon">✓</span> Risk disclosure present</div>
+                <div class="aw-check-row pass"><span class="aw-cr-icon">✓</span> No guaranteed return claims</div>
+                <div class="aw-check-row pass"><span class="aw-cr-icon">✓</span> SEBI registration number included</div>
+                <div class="aw-check-row pass"><span class="aw-cr-icon">✓</span> Past performance disclaimer present</div>
+                <div class="aw-check-row warn"><span class="aw-cr-icon">⚠</span> Scheme mandate cross-check pending</div>
+                <div class="aw-check-row pass"><span class="aw-cr-icon">✓</span> No biased language detected</div>
+              </div>
+            </div>
+
+          </div>
+          <div class="aw-col">
+
+            <!-- Audit Trail -->
+            <div class="aw-card" style="flex:1">
+              <div class="aw-card-title" style="display:flex;justify-content:space-between">
+                🗂 Audit Trail
+                <button class="aw-btn-sm">📥 Export CSV</button>
+              </div>
+              <div class="aw-audit-list">
+                <div class="aw-audit-row"><span class="aw-audit-time">09:42 AM</span><span class="aw-audit-agent comms">Comm. Agent</span><span class="aw-audit-msg">Q1 report dispatched to 240 investors — Compliant ✓</span></div>
+                <div class="aw-audit-row"><span class="aw-audit-time">09:31 AM</span><span class="aw-audit-agent portfolio">Portfolio</span><span class="aw-audit-msg">Rebalancing recommendation approved by Arjun Rao</span></div>
+                <div class="aw-audit-row"><span class="aw-audit-time">09:18 AM</span><span class="aw-audit-agent risk">Risk</span><span class="aw-audit-msg">High alert raised — HDFC concentration. Manager notified.</span></div>
+                <div class="aw-audit-row"><span class="aw-audit-time">08:55 AM</span><span class="aw-audit-agent comms">Comm. Agent</span><span class="aw-audit-msg">HNI letter scanned — 1 flag (missing disclaimer). Auto-fixed.</span></div>
+                <div class="aw-audit-row"><span class="aw-audit-time">08:40 AM</span><span class="aw-audit-agent research">Research</span><span class="aw-audit-msg">Morning brief published — 14 articles, all sources verified</span></div>
+                <div class="aw-audit-row"><span class="aw-audit-time">08:22 AM</span><span class="aw-audit-agent portfolio">Portfolio</span><span class="aw-audit-msg">PPO model ran 12,400 simulations — results logged</span></div>
+                <div class="aw-audit-row"><span class="aw-audit-time">08:00 AM</span><span class="aw-audit-agent risk">Risk</span><span class="aw-audit-msg">Daily risk scan initiated — 18 schemes, 0 critical breaches</span></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PLACEHOLDER VIEWS ===== -->
+      <div id="dv-documents" class="dash-view" style="display:none;">
+        <div class="adp-placeholder"><div style="font-size:3rem;margin-bottom:1rem;">📁</div><h3>Documents</h3><p>Upload and manage financial documents for RAG-powered Q&amp;A via the Communication Agent.</p><button class="btn-primary" onclick="showDashView('comms', document.querySelector('[onclick*=comms]'))">Go to Communication Agent →</button></div>
+      </div>
+      <div id="dv-alerts" class="dash-view" style="display:none;">
+        <div class="adp-placeholder"><div style="font-size:3rem;margin-bottom:1rem;">🔔</div><h3>Alerts</h3><p>You have <strong>3 active risk alerts</strong> from the Risk Agent.</p><button class="btn-primary" style="background:var(--danger)" onclick="showDashView('risk', document.querySelector('[onclick*=risk]'))">View Risk Alerts →</button></div>
+      </div>
+      <div id="dv-settings" class="dash-view" style="display:none;">
+        <div class="adp-placeholder"><div style="font-size:3rem;margin-bottom:1rem;">⚙️</div><h3>Settings</h3><p>Platform configuration, API keys, notification preferences and team management.</p><button class="btn-ghost">Coming soon</button></div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script>
+  // Navigation
+  function navigate(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+    const navEl = document.getElementById('nav-' + page);
+    if (navEl) navEl.classList.add('active');
+    window.scrollTo(0,0);
+  }
+
+  // FAQ accordion
+  function toggleFaq(el) {
+    const item = el.parentElement;
+    item.classList.toggle('open');
+  }
+
+  // FAQ search
+  function filterFaq(query) {
+    const items = document.querySelectorAll('.faq-item');
+    const q = query.toLowerCase();
+    let visible = 0;
+    items.forEach(item => {
+      const text = (item.dataset.q + item.querySelector('.faq-q h4').textContent + item.querySelector('.faq-a').textContent).toLowerCase();
+      if (q === '' || text.includes(q)) { item.style.display = ''; visible++; }
+      else { item.style.display = 'none'; }
+    });
+    document.getElementById('faq-no-results').style.display = visible === 0 ? 'block' : 'none';
+  }
+
+  // Pricing toggle
+  let isAnnual = false;
+  function toggleBilling() {
+    isAnnual = !isAnnual;
+    const btn = document.getElementById('billing-toggle');
+    const badge = document.getElementById('discount-badge');
+    const monthlyLabel = document.getElementById('monthly-label');
+    const annualLabel = document.getElementById('annual-label');
+    if (isAnnual) {
+      btn.classList.add('annual');
+      badge.style.display = 'inline-block';
+      monthlyLabel.classList.remove('active');
+      annualLabel.classList.add('active');
+      document.getElementById('pro-price').textContent = '14,400';
+      document.getElementById('pro-period').textContent = 'per month · billed annually';
+    } else {
+      btn.classList.remove('annual');
+      badge.style.display = 'none';
+      monthlyLabel.classList.add('active');
+      annualLabel.classList.remove('active');
+      document.getElementById('pro-price').textContent = '18,000';
+      document.getElementById('pro-period').textContent = 'per month · billed monthly';
+    }
+  }
+
+  // Auth validation
+  const personalDomains = ['gmail','yahoo','hotmail','outlook','rediffmail'];
+
+  function validateLoginEmail(input) {
+    const val = input.value;
+    const errEl = document.getElementById('login-email-err');
+    if (val.includes('@')) {
+      const domain = val.split('@')[1]?.split('.')[0];
+      if (personalDomains.includes(domain)) {
+        input.classList.add('error'); errEl.classList.add('show');
+      } else {
+        input.classList.remove('error'); errEl.classList.remove('show');
+      }
+    }
+  }
+
+  function validateSignupEmail(input) {
+    const val = input.value;
+    const errEl = document.getElementById('signup-email-err');
+    if (val.includes('@')) {
+      const domain = val.split('@')[1]?.split('.')[0];
+      if (personalDomains.includes(domain)) {
+        input.classList.add('error'); errEl.classList.add('show');
+      } else {
+        input.classList.remove('error'); errEl.classList.remove('show');
+      }
+    }
+  }
+
+  function validatePassword(input) {
+    const errEl = document.getElementById('signup-password-err');
+    if (input.value.length > 0 && input.value.length < 8) {
+      input.classList.add('error'); errEl.classList.add('show');
+    } else {
+      input.classList.remove('error'); errEl.classList.remove('show');
+    }
+  }
+
+  function clearError(id) {
+    const input = document.getElementById(id);
+    if (input) { input.classList.remove('error'); }
+    const err = document.getElementById(id + '-err');
+    if (err) err.classList.remove('show');
+  }
+
+  function clearSignupError(id) {
+    const input = document.getElementById(id);
+    if (input) input.classList.remove('error');
+    const err = document.getElementById(id + '-err');
+    if (err) err.classList.remove('show');
+  }
+
+  function handleLogin() {
+    const email = document.getElementById('login-email').value;
+    const password = document.getElementById('login-password').value;
+    let valid = true;
+    if (!email || !email.includes('@')) {
+      document.getElementById('login-email').classList.add('error');
+      document.getElementById('login-email-err').classList.add('show');
+      valid = false;
+    }
+    if (!password) {
+      document.getElementById('login-password').classList.add('error');
+      document.getElementById('login-password-err').classList.add('show');
+      valid = false;
+    }
+    if (valid) {
+      navigate('dashboard');
+      document.getElementById('dash-live-date').textContent = new Date().toLocaleDateString('en-IN', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+    }
+  }
+
+  function handleSignup() {
+    const name = document.getElementById('signup-name').value;
+    const email = document.getElementById('signup-email').value;
+    const amc = document.getElementById('signup-amc').value;
+    const password = document.getElementById('signup-password').value;
+    let valid = true;
+    if (!name.trim()) {
+      document.getElementById('signup-name').classList.add('error');
+      document.getElementById('signup-name-err').classList.add('show'); valid = false;
+    }
+    if (!email || !email.includes('@')) {
+      document.getElementById('signup-email').classList.add('error');
+      document.getElementById('signup-email-err').classList.add('show'); valid = false;
+    }
+    if (!amc.trim()) {
+      document.getElementById('signup-amc').classList.add('error');
+      document.getElementById('signup-amc-err').classList.add('show'); valid = false;
+    }
+    if (!password || password.length < 8) {
+      document.getElementById('signup-password').classList.add('error');
+      document.getElementById('signup-password-err').classList.add('show'); valid = false;
+    }
+    if (valid) {
+      navigate('dashboard');
+      document.getElementById('dash-live-date').textContent = new Date().toLocaleDateString('en-IN', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+    }
+  }
+
+  function handleSocialAuth(provider) {
+    navigate('dashboard');
+    document.getElementById('dash-live-date').textContent = new Date().toLocaleDateString('en-IN', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+  }
+
+  // Dashboard sidebar tab + view switching
+  function showDashView(viewId, sidebarEl) {
+    document.querySelectorAll('.dash-view').forEach(v => v.style.display = 'none');
+    document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+    const view = document.getElementById('dv-' + viewId);
+    if (view) view.style.display = 'block';
+    if (sidebarEl) sidebarEl.classList.add('active');
+    document.querySelector('.dash-main').scrollTop = 0;
+  }
+
+  // Portfolio Agent
+  function syncAlloc(input, valId) {
+    document.getElementById(valId).textContent = input.value + '%';
+  }
+  function runSimulation() {
+    const btn = document.querySelector('#dv-portfolio .aw-btn-run');
+    btn.textContent = '⏳ Running 1,000 scenarios...';
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.textContent = '▶ Run PPO Simulation';
+      btn.disabled = false;
+      document.getElementById('reco-detail').style.display = 'block';
+      document.querySelector('.aw-reco-status').style.display = 'none';
+    }, 1800);
+  }
+  function approveReco() {
+    alert('✅ Rebalancing approved and queued for execution. Compliance Agent will review before settlement.');
+  }
+  function rejectReco() {
+    document.getElementById('reco-detail').style.display = 'none';
+    document.querySelector('.aw-reco-status').style.display = 'block';
+    document.querySelector('.aw-reco-status').textContent = 'Recommendation rejected. Run a new simulation.';
+  }
+
+  // Research Agent
+  function fetchResearch() {
+    const btn = document.querySelector('#dv-research .aw-btn-run');
+    btn.textContent = '⏳ Fetching & analysing...';
+    btn.disabled = true;
+    document.getElementById('research-status').textContent = '⏳ Fetching...';
+    setTimeout(() => {
+      btn.textContent = '🔍 Fetch & Analyse Now';
+      btn.disabled = false;
+      document.getElementById('research-status').textContent = '● Updated just now';
+      // Add new brief
+      const list = document.getElementById('brief-list');
+      const item = document.createElement('div');
+      item.className = 'aw-brief-item';
+      item.style.background = '#FFFBEE';
+      item.innerHTML = '<div class="aw-brief-tag earnings">New</div><div class="aw-brief-body"><div class="aw-brief-headline">Infosys Q4 preview: Revenue growth expected at 3-5% YoY, analyst consensus bullish</div><div class="aw-brief-meta">NSE Filing · Just now · <span class="pos">Sentiment +0.76</span></div></div>';
+      list.insertBefore(item, list.firstChild);
+    }, 2000);
+  }
+
+  // Risk Agent
+  function runStressTest() {
+    const btn = document.querySelector('#dv-risk .aw-btn-run');
+    const scenario = document.getElementById('stress-scenario').value;
+    btn.textContent = '⏳ Running stress test...';
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.textContent = '⚡ Run Stress Test';
+      btn.disabled = false;
+      const result = document.getElementById('stress-result');
+      result.style.display = 'block';
+      const drawdowns = { 'Market Crash (-20%)': '-14.2%', 'Rate Hike (+200bps)': '-6.8%', 'Geopolitical Event': '-9.1%', 'Currency Depreciation (-10%)': '-5.4%', 'Liquidity Crisis': '-11.7%' };
+      document.getElementById('stress-drawdown').textContent = drawdowns[scenario] || '-10.0%';
+    }, 1600);
+  }
+  function dismissAlert(btn) {
+    const item = btn.closest('.aw-alert-item');
+    item.style.opacity = '0.4';
+    item.style.pointerEvents = 'none';
+    btn.textContent = '✓ Acknowledged';
+  }
+
+  // Communication Agent
+  function setTone(btn) {
+    document.querySelectorAll('.aw-toggle').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  function generateReport() {
+    const btn = document.querySelector('#dv-comms .aw-btn-run');
+    btn.textContent = '⏳ Generating...';
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.textContent = '📄 Generate Report';
+      btn.disabled = false;
+      document.getElementById('report-preview').style.display = 'block';
+    }, 1800);
+  }
+  function handleFileUpload(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const list = document.getElementById('uploaded-files');
+    const item = document.createElement('div');
+    item.className = 'aw-file-item';
+    item.innerHTML = `📄 ${file.name} <span class="aw-file-badge" style="background:#FFF3CD;color:#8B6B2A">⏳ Indexing...</span>`;
+    list.insertBefore(item, list.firstChild);
+    setTimeout(() => {
+      item.querySelector('.aw-file-badge').className = 'aw-file-badge indexed';
+      item.querySelector('.aw-file-badge').textContent = 'Indexed';
+    }, 2000);
+  }
+  const ragResponses = {
+    default: ["Based on the indexed documents, here is what I found:\n\n<strong>Source: Q3_Annual_Report_2024.pdf, Page 42</strong>\n\nThe analysis shows strong performance metrics across the reviewed period. Please refer to the specific sections for detailed breakdowns.", "I found relevant information in your uploaded documents. <strong>Per page 15 of Q3 report</strong>: The debt-to-equity ratio stood at 0.42 as of Q3 2024, reflecting a conservative leverage position.", "According to <strong>Portfolio_Statement_Mar25.xlsx, Sheet 2</strong>: Total AUM grew by 12.4% compared to the previous quarter, with mid-cap exposure increasing from 38% to 44%."]
+  };
+  let ragIdx = 0;
+  function sendRagMsg() {
+    const input = document.getElementById('rag-input');
+    const msg = input.value.trim();
+    if (!msg) return;
+    const chat = document.getElementById('rag-chat');
+    // User bubble
+    const userMsg = document.createElement('div');
+    userMsg.className = 'aw-chat-msg user';
+    userMsg.innerHTML = `<div class="aw-chat-bubble">${msg}</div>`;
+    chat.appendChild(userMsg);
+    input.value = '';
+    chat.scrollTop = chat.scrollHeight;
+    // Typing indicator
+    const typing = document.createElement('div');
+    typing.className = 'aw-chat-msg agent';
+    typing.innerHTML = '<div class="aw-chat-bubble" style="color:var(--muted)">⏳ Searching indexed documents...</div>';
+    chat.appendChild(typing);
+    chat.scrollTop = chat.scrollHeight;
+    setTimeout(() => {
+      typing.remove();
+      const resp = ragResponses.default[ragIdx % ragResponses.default.length];
+      ragIdx++;
+      const agentMsg = document.createElement('div');
+      agentMsg.className = 'aw-chat-msg agent';
+      agentMsg.innerHTML = `<div class="aw-chat-bubble">${resp}</div>`;
+      chat.appendChild(agentMsg);
+      chat.scrollTop = chat.scrollHeight;
+    }, 1400);
+  }
+
+  // Compliance Agent
+  function runComplianceScan() {
+    const text = document.getElementById('compliance-input').value.trim();
+    if (!text) { alert('Please paste a communication or recommendation to scan.'); return; }
+    const btn = document.querySelector('#dv-compliance .aw-btn-run');
+    btn.textContent = '⏳ Scanning...';
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.textContent = '⚖ Scan for Violations';
+      btn.disabled = false;
+      const result = document.getElementById('compliance-result');
+      const header = document.getElementById('cr-header');
+      const details = document.getElementById('cr-details');
+      const hasIssue = text.toLowerCase().includes('guaranteed') || text.toLowerCase().includes('promise') || text.toLowerCase().includes('definitely');
+      result.style.display = 'block';
+      document.getElementById('cr-timestamp').textContent = new Date().toLocaleTimeString('en-IN');
+      if (hasIssue) {
+        header.className = 'aw-cr-header fail';
+        header.textContent = '⚠ 1 Violation Found — Review Required';
+        details.innerHTML = '<span style="color:var(--danger)">Flag:</span> Text contains language that may imply guaranteed returns or promises. SEBI regulations prohibit assurances of future performance. Please revise before sending.';
+      } else {
+        header.className = 'aw-cr-header ok';
+        header.textContent = '✅ Passed — No violations found';
+        details.innerHTML = 'All SEBI/RBI guidelines satisfied. Risk disclosure present, no biased language detected, no unauthorised promises found.';
+      }
+    }, 1500);
+  }
+
+  function handleFooterSignup() {
+    const email = document.getElementById('footer-email').value;
+    if (!email || !email.includes('@')) {
+      alert('Please enter a valid email address.');
+      return;
+    }
+    alert('You\'re on the list! We\'ll be in touch shortly.');
+    document.getElementById('footer-email').value = '';
+  }
+</script>
+</body>
+</html>
